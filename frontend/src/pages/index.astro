@@ -575,9 +575,11 @@ const jsonLd = [{
         }
         const yLast = tipKnots[tipKnots.length - 1][1];
         tipKnots.push([1, Math.max(yLast, armEnd)]);
-        // La bande ne descend pas sous le dernier virage : le bas de
-        // l'angle = centre de la dernière icône mesurée.
-        spineMaxY = iconYs.reduce((m, v) => (v === undefined ? m : Math.max(m, v)), 0);
+        // La bande descend jusqu'au bord BAS de la dernière barre
+        // (centre icône + demi-trait) : son cap arrondi devient
+        // l'arrondi extérieur du virage — il fusionne avec le bord
+        // bas du bras au lieu d'empiler une seconde bosse dessus.
+        spineMaxY = iconYs.reduce((m, v) => (v === undefined ? m : Math.max(m, v)), 0) + 8;
       };
 
       const smooth01 = (t: number) => {
@@ -620,11 +622,15 @@ const jsonLd = [{
           } else if (mqNarrow.matches) {
             // Spine verticale : sa hauteur suit la pointe — pilotée en
             // height (pas scaleY) pour garder l'arrondi net en bas.
-            // Plafonnée au bas du dernier virage : le reste du dernier
-            // tracé se déroule horizontalement depuis la bande figée.
+            // Plafonnée au bord bas de la dernière barre : figée là,
+            // seul le coin bas-GAUCHE reste arrondi — le cap devient
+            // le filet extérieur du virage et fusionne avec le bord
+            // bas du bras (sinon cap + virage = deux bosses empilées).
             const tip = tipAt(q);
             bandEl.style.transform = '';
             bandEl.style.height = `${Math.min(tip, spineMaxY).toFixed(1)}px`;
+            bandEl.style.borderRadius =
+              tip >= spineMaxY - 0.5 ? '0 0 0.75rem 0' : '';
           } else {
             const bp = doneP ? 1 : bandAt(q);
             const bx = (-106 * (1 - bp)).toFixed(1);

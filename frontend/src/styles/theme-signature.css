@@ -1095,6 +1095,7 @@ a.sig-topbar__item:hover {
     height: 0;
     clip-path: none;
     border-radius: 0 0 0.75rem 0.75rem;
+    transition: border-radius 0.25s ease;
   }
 }
 
