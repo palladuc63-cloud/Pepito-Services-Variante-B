@@ -4,6 +4,7 @@ import Section from '../components/Section.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icon.astro';
 import { getSite } from '../lib/site.js';
+import contactIcon from '../assets/contact-icon.webp';
 
 const { settings } = await getSite();
 ---
@@ -15,7 +16,10 @@ const { settings } = await getSite();
 >
   <Section>
     <div class="page-header">
-      <h1 class="section-title">Contact</h1>
+      <div class="sig-hero__head">
+        <img class="sig-hero__cat" src={contactIcon.src} alt="" aria-hidden="true" />
+        <h1 class="section-title">Contact</h1>
+      </div>
       <p class="section-subtitle">
         Vous avez un projet de clôture, palissade, portillon ou aménagement
         extérieur ? Écrivez-nous pour échanger autour de votre besoin.
