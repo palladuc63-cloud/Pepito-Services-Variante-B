@@ -507,6 +507,7 @@ a.sig-topbar__item:hover {
   width: clamp(11.25rem, 21vw, 16.5rem);
   height: auto;
   flex: none;
+  background: transparent;
 }
 
 .sig-hero__sub {
