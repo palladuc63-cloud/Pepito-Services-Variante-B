@@ -1170,6 +1170,9 @@ a.sig-topbar__item:hover {
   }
   .sig-step__marker {
     z-index: 1;
+    /* Icône soulevée : sa base repose au-dessus du bras (le var n'a
+       d'effet que là où un transform est posé, donc sous .is-anim). */
+    --lift: -10vh;
   }
 }
 
@@ -1318,7 +1321,7 @@ a.sig-topbar__item:hover {
 }
 
 .sig-scrollpath.is-anim .sig-step__marker {
-  transform: scale(0.55);
+  transform: translateY(var(--lift, 0px)) scale(0.55);
 }
 
 .sig-scrollpath.is-anim .sig-step.is-on {
@@ -1327,7 +1330,7 @@ a.sig-topbar__item:hover {
 }
 
 .sig-scrollpath.is-anim .sig-step.is-on .sig-step__marker {
-  transform: scale(1);
+  transform: translateY(var(--lift, 0px)) scale(1);
 }
 
 .sig-step__body {
