@@ -28,12 +28,12 @@ export const signature = {
   ctaSecondary: { label: 'Nous contacter', href: `${base}contact/` },
   activitiesTitle: 'Nos activités',
   activities: [
-    { img: isoGrillage, label: 'Grillage souple' },
-    { img: isoCloture, label: 'Clôture rigide' },
-    { img: isoPalissade, label: 'Palissade occultante' },
-    { img: isoPortail, label: 'Portails & portillons' },
-    { img: isoMotorisation, label: 'Motorisation' },
-    { img: isoMinipelle, label: 'Terrassement mini-pelle' },
+    { img: isoGrillage, label: 'Grillage souple', href: `${base}clotures-souples/` },
+    { img: isoCloture, label: 'Clôture rigide', href: `${base}clotures-rigides/` },
+    { img: isoPalissade, label: 'Palissade occultante', href: `${base}clotures-alu-palissades/` },
+    { img: isoPortail, label: 'Portails & portillons', href: `${base}portails-portillons/` },
+    { img: isoMotorisation, label: 'Motorisation', href: `${base}motorisation-portail/` },
+    { img: isoMinipelle, label: 'Terrassement mini-pelle', href: `${base}terrassement-mini-pelle/` },
   ],
   benefitsTitle: 'Pourquoi choisir nos clôtures et portails ?',
   benefits: [

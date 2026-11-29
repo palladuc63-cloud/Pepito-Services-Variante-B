@@ -58,7 +58,7 @@ const {
       léger surplomb du diaporama (positionnés par JS, desktop ≥900px) */}
   <div class="sig-hero__orbit" aria-hidden="true">
     {signature.activities.map((a) => (
-      <span class="sig-hero__orbit-item">
+      <span class="sig-hero__orbit-item" data-href={a.href} title={`${a.label} — double-clic pour ouvrir`}>
         <img src={a.img.src} alt="" loading="eager" />
         <span class="sig-hero__orbit-label">{a.label}</span>
       </span>
@@ -67,6 +67,7 @@ const {
 </section>
 
 <script>
+  import { navigate } from 'astro:transitions/client';
   // Pictos des activités roulant le long de la courbe concave du hero
   // Signature. L'ellipse RÉELLE du ::after est échantillonnée en 49
   // keyframes (transform + opacity) joués par element.animate() :
@@ -305,6 +306,15 @@ const {
     };
     heroListen(window, 'pointerup', endDrag);
     heroListen(window, 'pointercancel', endDrag);
+
+    // Double-clic sur un picto : ouvre la page de la catégorie
+    // (routing client — pas de rechargement complet).
+    icons.forEach((item) => {
+      item.addEventListener('dblclick', () => {
+        const href = item.dataset.href;
+        if (href) navigate(href);
+      });
+    });
 
     heroListen(mqDesktop, 'change', update);
     heroListen(mqReduced, 'change', update);
