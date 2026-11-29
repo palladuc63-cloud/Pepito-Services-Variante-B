@@ -485,7 +485,7 @@ a.sig-topbar__item:hover {
 }
 
 .sig-hero__cat {
-  width: clamp(3.75rem, 7vw, 5.5rem);
+  width: clamp(11.25rem, 21vw, 16.5rem);
   height: auto;
   flex: none;
 }
@@ -1014,7 +1014,8 @@ a.sig-topbar__item:hover {
 .sig-benefit__icon img,
 .sig-benefit__icon svg,
 .sig-step__marker .sig-step__icon,
-.sig-step__marker .sig-step__photo {
+.sig-step__marker .sig-step__photo,
+.sig-hero__cat {
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
   transform-origin: center;
 }
@@ -1022,7 +1023,8 @@ a.sig-topbar__item:hover {
 .sig-benefit:hover .sig-benefit__icon img,
 .sig-benefit:hover .sig-benefit__icon svg,
 .sig-step:hover .sig-step__marker .sig-step__icon,
-.sig-step:hover .sig-step__marker .sig-step__photo {
+.sig-step:hover .sig-step__marker .sig-step__photo,
+.sig-hero__cat:hover {
   transform: scale(1.12);
 }
 
