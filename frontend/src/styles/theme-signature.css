@@ -1185,7 +1185,7 @@ a.sig-topbar__item:hover {
        légèrement dans le trait du bras — effet « planté » sur la
        bande. Le var n'a d'effet que là où un transform est posé,
        donc sous .is-anim. */
-    --lift: calc(5vh - 3.4rem);
+    --lift: calc(2vh - 3.4rem);
   }
 }
 
