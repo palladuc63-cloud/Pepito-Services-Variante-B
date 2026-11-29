@@ -472,12 +472,19 @@ a.sig-topbar__item:hover {
   color: var(--ink);
 }
 
-/* Pages catégories : vignette iso posée devant le titre. */
+/* Pages catégories : vignette iso posée devant le titre — bloc décalé
+   vers la gauche (la vignette déborde vers la marge du conteneur). */
 .sig-hero__head {
   display: flex;
   align-items: center;
   gap: 1.25rem;
   margin: 0 0 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .sig-hero__head {
+    margin-left: clamp(-6rem, -7vw, -2rem);
+  }
 }
 
 .sig-hero__head h1 {
