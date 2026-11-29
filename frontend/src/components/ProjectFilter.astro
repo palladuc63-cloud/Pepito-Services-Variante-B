@@ -26,15 +26,6 @@ isoByCat['clotures'] =
 
 <div class="project-filter">
   <div class="filter-bar" role="group" aria-label="Filtrer les réalisations par catégorie">
-    <button
-      type="button"
-      class="filter-btn is-active"
-      data-filter="all"
-      aria-pressed="true"
-    >
-      <span class="filter-btn__tile"><Icon name="grid" size={18} /></span>
-      <span class="filter-btn__label">Toutes</span>
-    </button>
     {
       categories.map((category) => (
         <button
@@ -108,9 +99,14 @@ isoByCat['clotures'] =
     const params = new URLSearchParams(window.location.search);
     let activeCat = params.get('categorie') ?? 'all';
     let activeTag = params.get('tag');
-    if (activeCat !== 'all' && !document.querySelector(`.filter-btn[data-filter="${activeCat}"]`)) {
-      activeCat = 'all';
+
+    // Pas de bouton « Toutes » : première catégorie active par défaut,
+    // ou toutes si l'URL contient ?categorie=all.
+    const firstCat = document.querySelector<HTMLElement>('.filter-btn')?.dataset.filter ?? 'all';
+    if (activeCat === 'all' || !document.querySelector(`.filter-btn[data-filter="${activeCat}"]`)) {
+      activeCat = firstCat;
     }
+    let previousCat = activeCat;
 
     const applyFilters = () => {
       filterButtons.forEach((btn) => {
@@ -144,10 +140,17 @@ isoByCat['clotures'] =
     };
 
     // Changer de catégorie efface le sous-type : il peut ne pas exister
-    // dans la nouvelle catégorie.
+    // dans la nouvelle catégorie. Cliquer sur la catégorie active la
+    // désactive (retour à toutes les réalisations).
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        activeCat = button.dataset.filter ?? 'all';
+        const clicked = button.dataset.filter ?? 'all';
+        if (clicked === previousCat) {
+          activeCat = 'all';
+        } else {
+          activeCat = clicked;
+          previousCat = clicked;
+        }
         activeTag = null;
         applyFilters();
         syncUrl();
@@ -180,6 +183,7 @@ isoByCat['clotures'] =
     display: inline-flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
     padding: 0;
     background: none;
