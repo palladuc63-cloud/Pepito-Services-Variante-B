@@ -148,10 +148,14 @@ const {
     // bords, l'entrée se matérialise en fondu pendant le déplacement.
     // La traversée hors-écran se joue à droite, opacité déjà à 0.
     const EDGE = () => 0.06 * W;
+    // Sortie à droite : les pictos restent visibles presque jusqu'au
+    // bord (marge 2 % + fondu sur 10 % de largeur), au lieu de se
+    // masquer dès ~78 % de la traversée.
+    const EDGE_RIGHT = () => 0.02 * W;
     const smooth = (t: number) => t * t * (3 - 2 * t);
     const fade = (sx: number, hw: number) => {
       const finLeft = smooth(Math.min(1, Math.max(0, (sx - hw - EDGE()) / (0.08 * W))));
-      const foutRight = smooth(Math.min(1, Math.max(0, (W - hw - EDGE() - sx) / (0.16 * W))));
+      const foutRight = smooth(Math.min(1, Math.max(0, (W - hw - EDGE_RIGHT() - sx) / (0.10 * W))));
       return Math.min(finLeft, foutRight);
     };
 
