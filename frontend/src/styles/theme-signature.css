@@ -491,6 +491,18 @@ a.sig-topbar__item:hover {
   margin: 0;
 }
 
+/* Page contact : texte à côté de l'icône (même layout que les
+   catégories mais avec le subtitle inline). */
+.sig-hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sig-hero__text .section-subtitle {
+  margin: 0;
+}
+
 .sig-hero__cat {
   width: clamp(11.25rem, 21vw, 16.5rem);
   height: auto;
