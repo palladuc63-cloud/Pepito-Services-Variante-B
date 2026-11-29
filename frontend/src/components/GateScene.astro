@@ -62,6 +62,15 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
        hero et le haut de la vidéo reste propre et plane. */
     background: var(--paper, #eeece6);
   }
+
+  /* Mobile : compensation du décalage de la barre d'URL qui se rétracte
+     au premier scroll (safe-area-inset-top renvoie la hauteur de la
+     zone de sécurité en haut de l'écran sur iOS/Android). */
+  @supports (padding: env(safe-area-inset-top)) {
+    .gate-scene {
+      margin-top: calc(-100vh + env(safe-area-inset-top));
+    }
+  }
   .gate-scene__sticky {
     position: sticky;
     top: 0;
