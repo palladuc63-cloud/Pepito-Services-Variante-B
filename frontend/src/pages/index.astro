@@ -530,7 +530,7 @@ const jsonLd = [{
             // Icône déjà au-delà de sa cible au départ de la trace.
             startY = Math.max(startY, y);
           } else {
-            iconKnots.push([Math.min(1, qi), y]);
+            iconKnots.push([qi, y]);
           }
           // Bras : tracé continu — départ dans l'axe de la spine 30px
           // AU-DESSUS du haut de l'icône (tronçon vertical masqué
@@ -553,9 +553,24 @@ const jsonLd = [{
           arm.style.strokeDashoffset = `${L}px`;
         });
         iconKnots.sort((a, b) => a[0] - b[0]);
-        tipKnots = [[qStart, startY], ...iconKnots];
-        // La spine s'arrête à la dernière icône.
-        tipKnots.push([1, tipKnots[tipKnots.length - 1][1]]);
+        // Les icônes dont la cible est hors piste (qi ≥ 1 — la piste
+        // mobile est courte) n'ont pas de palier : l'interpolation
+        // s'arrêterait au 1er nœud clampé à q=1 et leur bras ne
+        // finirait jamais. Le nœud final armEnd couvre leur tracé.
+        const reachable = iconKnots.filter(([qq]) => qq < 1);
+        tipKnots = [[qStart, startY], ...reachable];
+        // Le tracé d'un bras colle la pointe px par px : il ne finit
+        // que ~60px après le centre de son icône. Pour que le DERNIER
+        // bras se termine (et que l'étape pop), la spine prolonge sa
+        // descente en queue jusqu'à la fin du dernier tracé.
+        let armEnd = 0;
+        for (let i = 0; i < stepEls.length; i++) {
+          if (armLens[i] && armStarts[i] !== undefined) {
+            armEnd = Math.max(armEnd, armStarts[i] + armLens[i]);
+          }
+        }
+        const yLast = tipKnots[tipKnots.length - 1][1];
+        tipKnots.push([1, Math.max(yLast, armEnd)]);
       };
 
       const smooth01 = (t: number) => {
