@@ -1177,11 +1177,11 @@ a.sig-topbar__item:hover {
   }
   .sig-step__marker {
     z-index: 1;
-    /* Icône soulevée : la base VISIBLE du monticule repose sur le
-       trait du bras — la vignette laisse ~0.8rem de vide sous son
-       cadre, d'où 4.2rem − 0.8rem. Le var n'a d'effet que là où un
-       transform est posé, donc sous .is-anim. */
-    --lift: -3.4rem;
+    /* Icône soulevée : la base VISIBLE du monticule s'enfonce
+       légèrement dans le trait du bras — effet « planté » sur la
+       bande. Le var n'a d'effet que là où un transform est posé,
+       donc sous .is-anim. */
+    --lift: calc(5vh - 3.4rem);
   }
 }
 
