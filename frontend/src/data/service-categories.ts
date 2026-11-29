@@ -21,6 +21,9 @@ export interface ServiceCategory {
   desc: string;
   catSlug: string;
   tag?: string;
+  /** Paragraphes d'introduction affichés sur la page catégorie,
+      entre le hero et les réalisations. */
+  intro: string[];
 }
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
@@ -36,6 +39,10 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     desc: 'Grillage simple torsion, économique et rapide',
     catSlug: 'clotures',
     tag: 'souple',
+    intro: [
+      'La clôture souple — ou grillage simple torsion — reste la solution la plus économique pour délimiter un terrain. Posée sur des poteaux métalliques scellés ou vissés, le grillage se tend à la main ou au tendeur et s’adapte aux terrains en pente ou irréguliers, là où un panneau rigide demanderait des adaptations coûteuses.',
+      'C’est le choix idéal pour sécuriser un jardin, retenir un animal ou délimiter un grand terrain sans grever le budget. Nous posons vos clôtures souples à Thiers et dans tout le Puy-de-Dôme : mesure précise des linéaires, poteaux espacés régulièrement, tension uniforme du fil et finitions soignées aux angles et portillons. Il est aussi possible d’ajouter un brise-vue ou un occultant pour préserver votre intimité.',
+    ],
   },
   {
     slug: 'clotures-rigides',
@@ -49,6 +56,10 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     desc: 'Panneaux soudés, durables, sans entretien',
     catSlug: 'clotures',
     tag: 'rigide',
+    intro: [
+      'La clôture rigide en panneaux soudés allie robustesse et esthétique épurée. Chaque panneau en fil d’acier soudé et galvanisé se fixe sur des poteaux adaptés, pour un alignement net et durable — même en terrain légèrement accidenté grâce aux panneaux à redresser.',
+      'Disponibles en plusieurs hauteurs, largeurs et coloris (verts, gris, anthracite…), les panneaux rigides résistent aux intempéries, ne rouillent pas et ne demandent aucun entretien. Nous les posons à Thiers et alentour : calage précis des poteaux, alignement au laser et visserie discrète pour un résultat propre et durable.',
+    ],
   },
   {
     slug: 'clotures-alu-palissades',
@@ -61,6 +72,10 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     group: 'Clôtures',
     desc: 'Lames alu design, occultation sur mesure',
     catSlug: 'clotures-alu-palissades',
+    intro: [
+      'La palissade en aluminium est la solution contemporaine pour clôturer tout en préservant son intimité. Ses lames horizontales ou verticales créent un effet visuel moderne et graphique, tout en offrant une occultation totale ou partielle selon le modèle choisi.',
+      'Léger, inoxydable et sans entretien, l’aluminium ne craint ni la corrosion ni le vieillissement. Nous fabriquons et posons des clôtures alu sur mesure à Thiers et dans le Puy-de-Dôme : choix des lames, couleurs, motifs ajourés, serrures et portes assorties. La palissade se marie aussi très bien avec un muret ou une clôture rigide existante pour un rendu haut de gamme.',
+    ],
   },
   {
     slug: 'portails-portillons',
@@ -73,6 +88,10 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     group: 'Portails & extérieur',
     desc: 'Battants, coulissants, alu sur mesure',
     catSlug: 'portails',
+    intro: [
+      'Le portail et le portillon sont la première impression que vos visiteurs ont de votre propriété. Battants ou coulissants, en aluminium ou en acier, ils se fabriquent sur mesure pour s’adapter parfaitement à la largeur de votre accès et au style de votre clôture.',
+      'Nous posons des portails et portillons à Thiers et ses environs : prise de cotes sur site, quincaillerie robuste, équilibrage soigné des vantaux et finitions propres. Battants pour les accès classiques, coulissants pour gagner de la place ou s’adapter à une pente — chaque installation est étudiée en fonction du terrain et de vos contraintes.',
+    ],
   },
   {
     slug: 'motorisation-portail',
@@ -85,6 +104,10 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     group: 'Portails & extérieur',
     desc: 'Automatismes posés et réglés sur site',
     catSlug: 'motorisation-portail',
+    intro: [
+      'Motoriser un portail, c’est gagner en confort et en sécurité chaque jour. Ouverture et fermeture depuis votre véhicule ou par télécommande, fini les sorties sous la pluie ou dans le froid — votre accès devient un geste simple et fluide.',
+      'Nous installons et réglons des motorisations sur portails battants et coulissants à Thiers et dans le Puy-de-Dôme. Chaque automatisation est dimensionnée selon le poids et l’encombrement du portail : vérins, bras articulés ou moteurs coulissants adaptés à votre cas. Réglage de la vitesse, des fins de course et de la sensibilité d’obstacle — tout est testé sur place avant de partir.',
+    ],
   },
   {
     slug: 'terrassement-mini-pelle',
@@ -97,6 +120,10 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     group: 'Terrassement',
     desc: 'Préparation de terrain et fondations',
     catSlug: 'terrassements',
+    intro: [
+      'Un terrain mal préparé coûte cher en corrections. Le terrassement mini-pelle permet de mettre à niveau, d’ouvrir des tranchées ou de préparer les fondations pour une clôture, un portail ou une terrasse — proprement et efficacement.',
+      'À Thiers et dans le Puy-de-Dôme, nous intervenons pour tous les travaux de terrassement extérieur : préparation du sol, excavation, nivellement, tranchées pour évacuation ou alimentation. La mini-pelle permet d’accéder aux endroits étroits et difficiles, là où une grosse machine ne pourrait pas passer.',
+    ],
   },
 ];
 

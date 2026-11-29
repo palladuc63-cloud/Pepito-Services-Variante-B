@@ -386,7 +386,7 @@ const jsonLd = [{
       // descente de la spine suit donc le scroll, icône après icône.
       let tipKnots: Array<[number, number]> = [];
       let iconYs: number[] = [];
-      let armLeads: number[] = [];
+      let armStarts: number[] = [];
       let armLens: number[] = [];
       let procH = 0;
       // Jouée une seule fois : la séquence terminée reste figée à l'état
@@ -471,7 +471,7 @@ const jsonLd = [{
         procH = procEl.offsetHeight;
         tipKnots = [];
         iconYs = [];
-        armLeads = [];
+        armStarts = [];
         armLens = [];
         // Rien de tracé tant que le haut de la section n'atteint pas
         // ~30 % du viewport : la pointe part alors de 0 et descend à
@@ -481,8 +481,11 @@ const jsonLd = [{
         const qStart = Math.max(0, (procPathY - vh * 0.3) / span);
         // Axe de la spine en coordonnées du container : la bande
         // (géométrie dans .sig-process) occupe -0.5rem..1rem relatif à
-        // la section → centre +0.25rem.
-        const cx = 4 - layoutPos(containerEl, procEl).x;
+        // la section → centre +0.25rem. Décalage vertical container →
+        // section (normalement 0) pour comparer les y de bras à la
+        // pointe de la spine (repère .sig-process).
+        const contOff = layoutPos(containerEl, procEl);
+        const cx = 4 - contOff.x;
         const R = 22;
         const n = stepEls.length;
         let startY = 0;
@@ -494,7 +497,6 @@ const jsonLd = [{
           const mProc = layoutPos(marker, procEl);
           const y = mProc.y + marker.offsetHeight / 2;
           iconYs[i] = y;
-          armLeads[i] = marker.offsetHeight;
           // q où le centre de l'icône atteint sa cible à l'écran :
           // yCentre − q·(H−vh) = t·vh. t croît d'icône en icône donc
           // la connexion se fait de plus en plus bas dans le champ.
@@ -507,16 +509,19 @@ const jsonLd = [{
           } else {
             iconKnots.push([Math.min(1, qi), y]);
           }
-          // Bras : tracé continu — départ dans l'axe de la spine au
-          // haut de l'icône (la pointe y est au début du déploiement),
-          // descente, quart de cercle vers la droite puis glisse sous
-          // l'icône jusqu'à son bord droit + léger dépassement.
+          // Bras : tracé continu — départ dans l'axe de la spine 30px
+          // AU-DESSUS du haut de l'icône (tronçon vertical masqué
+          // derrière la spine : le bras émerge de la bande elle-même),
+          // descente, quart de cercle vers la droite puis glisse
+          // jusqu'à s'arrêter sous la base de l'icône (repère section).
           const mCont = layoutPos(marker, containerEl);
+          const armTop = mCont.y - 30;
+          armStarts[i] = armTop + contOff.y;
           const yC = mCont.y + marker.offsetHeight / 2;
-          const endX = mCont.x + marker.offsetWidth + 6;
+          const endX = mCont.x + marker.offsetWidth * 0.6;
           arm.setAttribute(
             'd',
-            `M ${cx} ${mCont.y} L ${cx} ${yC - R} ` +
+            `M ${cx} ${armTop} L ${cx} ${yC - R} ` +
               `A ${R} ${R} 0 0 0 ${cx + R} ${yC} L ${endX} ${yC}`
           );
           const L = arm.getTotalLength();
@@ -582,27 +587,26 @@ const jsonLd = [{
           }
         }
         if (mqNarrow.matches) {
-          // Le bras de chaque étape se déploie (scaleX) pendant que la
-          // pointe de la spine traverse la hauteur de son icône ;
-          // l'étape pop quand la bande est entièrement déployée
-          // derrière la vignette (« collée »). Révélée = gardée.
+          // Le bras de chaque étape est révélé au fil de la pointe —
+          // pixel par pixel (dashoffset = longueur restante) — donc le
+          // trait ne se détache jamais de la spine : c'est la bande
+          // elle-même qui tourne sous l'icône. L'étape pop quand le
+          // tracé est entièrement déployé sous la vignette.
           const tip = tipAt(q);
           stepEls.forEach((el, i) => {
-            const lead = armLeads[i] || 1;
-            const iy = iconYs[i];
-            const p =
-              iy === undefined
-                ? 1
-                : Math.min(1, Math.max(0, (tip - (iy - lead)) / lead));
-            if (!mqReducedPath.matches && armLens[i]) {
+            const len = armLens[i] || 0;
+            const drawn = len
+              ? Math.min(len, Math.max(0, tip - (armStarts[i] ?? 0)))
+              : 0;
+            if (!mqReducedPath.matches && len) {
               armEls[i]?.style.setProperty(
                 'stroke-dashoffset',
-                `${(armLens[i] * (1 - p)).toFixed(1)}px`
+                `${(len - drawn).toFixed(1)}px`
               );
             }
             el.classList.toggle(
               'is-on',
-              el.classList.contains('is-on') || p >= 1
+              el.classList.contains('is-on') || (len ? drawn >= len : true)
             );
           });
         } else {
