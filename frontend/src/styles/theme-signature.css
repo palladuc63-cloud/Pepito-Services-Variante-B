@@ -695,6 +695,9 @@ a.sig-topbar__item:hover {
 }
 
 .sig-hero__orbit-label {
+  /* Marge négative : le libellé remonte sur la zone transparente en
+     bas de la vignette iso — espace visuel divisé par ~2. */
+  margin-top: -1.6rem;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.25;
