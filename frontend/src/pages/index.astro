@@ -350,6 +350,29 @@ const jsonLd = [{
   </div>
 
   <script>
+    // ClientRouter : ce module ne s'exécute qu'à la première visite de
+    // la page — tout l'init est donc relancé via astro:page-load à
+    // chaque retour, et les listeners attachés à l'ancien DOM sont
+    // libérés avant le swap (astro:before-swap) pour ne pas empiler
+    // des handlers sur des éléments détachés.
+    let sigTear: Array<() => void> = [];
+    const sigTearRun = () => {
+      sigTear.forEach((f) => f());
+      sigTear = [];
+    };
+    const listen = (
+      t: EventTarget,
+      e: string,
+      f: (ev: any) => void,
+      o?: AddEventListenerOptions
+    ) => {
+      t.addEventListener(e, f, o);
+      sigTear.push(() => t.removeEventListener(e, f, o));
+    };
+    document.addEventListener('astro:before-swap', sigTearRun);
+
+    function initSig() {
+      sigTearRun();
 
     // Vue figée pilotée par le scroll : la page se bloque quand la
     // section arrive en haut, le contenu se recale pour cadrer le
@@ -646,10 +669,10 @@ const jsonLd = [{
         draw();
       };
 
-      window.addEventListener('scroll', draw, { passive: true });
-      window.addEventListener('resize', sync);
-      mqNarrow.addEventListener('change', sync);
-      mqReducedPath.addEventListener('change', sync);
+      listen(window, 'scroll', draw, { passive: true });
+      listen(window, 'resize', sync);
+      listen(mqNarrow, 'change', sync);
+      listen(mqReducedPath, 'change', sync);
       sync();
     }
 
@@ -687,6 +710,7 @@ const jsonLd = [{
         } else {
           ioRv.observe(aboutRv);
         }
+        sigTear.push(() => ioRv.disconnect());
       }
 
       // Séparateur : marge négative — il doit être déjà ~20 % dans le
@@ -704,6 +728,7 @@ const jsonLd = [{
           { threshold: 0, rootMargin: '0px 0px -20% 0px' }
         );
         ioDiv.observe(divEl);
+        sigTear.push(() => ioDiv.disconnect());
       }
 
       // Benefits : marge négative — la section doit être bien remontée
@@ -721,6 +746,7 @@ const jsonLd = [{
           { threshold: 0, rootMargin: '0px 0px -55% 0px' }
         );
         ioBen.observe(benEl);
+        sigTear.push(() => ioBen.disconnect());
       }
 
       // Titre du process : marge négative — il doit être bien remonté
@@ -738,6 +764,7 @@ const jsonLd = [{
           { threshold: 0, rootMargin: '0px 0px -40% 0px' }
         );
         ioHead.observe(headEl);
+        sigTear.push(() => ioHead.disconnect());
       }
     }
 
@@ -801,7 +828,7 @@ const jsonLd = [{
       carVp?.addEventListener('pointerdown', (e) => {
         if (e.pointerType !== 'mouse') swipeX = e.clientX;
       });
-      window.addEventListener('pointerup', (e) => {
+      listen(window, 'pointerup', (e) => {
         if (swipeX === null) return;
         const dx = e.clientX - swipeX;
         swipeX = null;
@@ -917,12 +944,14 @@ const jsonLd = [{
         drawI();
       };
 
-      window.addEventListener('scroll', drawI, { passive: true });
-      window.addEventListener('resize', syncI);
-      mqNarrowI.addEventListener('change', syncI);
-      mqReducedI.addEventListener('change', syncI);
+      listen(window, 'scroll', drawI, { passive: true });
+      listen(window, 'resize', syncI);
+      listen(mqNarrowI, 'change', syncI);
+      listen(mqReducedI, 'change', syncI);
       syncI();
     }
+    }
+    document.addEventListener('astro:page-load', initSig);
   </script>
 </MainLayout>
 
