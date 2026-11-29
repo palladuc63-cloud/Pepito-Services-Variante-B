@@ -411,6 +411,10 @@ const jsonLd = [{
       let iconYs: number[] = [];
       let armStarts: number[] = [];
       let armLens: number[] = [];
+      // La spine visible s'arrête au bas du dernier virage (centre de
+      // la dernière icône) ; la pointe logique continue pour finir le
+      // dernier tracé — la barre se déroule depuis la bande figée.
+      let spineMaxY = Infinity;
       let procH = 0;
       // Jouée une seule fois : la séquence terminée reste figée à l'état
       // final même en remontant la piste (pas de lecture inversée), et
@@ -571,6 +575,9 @@ const jsonLd = [{
         }
         const yLast = tipKnots[tipKnots.length - 1][1];
         tipKnots.push([1, Math.max(yLast, armEnd)]);
+        // La bande ne descend pas sous le dernier virage : le bas de
+        // l'angle = centre de la dernière icône mesurée.
+        spineMaxY = iconYs.reduce((m, v) => (v === undefined ? m : Math.max(m, v)), 0);
       };
 
       const smooth01 = (t: number) => {
@@ -613,9 +620,11 @@ const jsonLd = [{
           } else if (mqNarrow.matches) {
             // Spine verticale : sa hauteur suit la pointe — pilotée en
             // height (pas scaleY) pour garder l'arrondi net en bas.
+            // Plafonnée au bas du dernier virage : le reste du dernier
+            // tracé se déroule horizontalement depuis la bande figée.
             const tip = tipAt(q);
             bandEl.style.transform = '';
-            bandEl.style.height = `${tip.toFixed(1)}px`;
+            bandEl.style.height = `${Math.min(tip, spineMaxY).toFixed(1)}px`;
           } else {
             const bp = doneP ? 1 : bandAt(q);
             const bx = (-106 * (1 - bp)).toFixed(1);
