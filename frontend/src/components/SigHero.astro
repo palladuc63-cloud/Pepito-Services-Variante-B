@@ -254,6 +254,15 @@ const {
       }
       sigOrbit.classList.add('is-running');
       measure();
+      // Juste après un swap ClientRouter, les styles peuvent ne pas
+      // encore être appliqués : l'ellipse ::after mesure alors NaN, ce
+      // qui produit des keyframes translate3d(NaN…) et fige les pictos
+      // à l'origine (coin haut gauche). On retente au prochain tick.
+      if (!Number.isFinite(rx) || !Number.isFinite(ry) || rx <= 0 || ry <= 0) {
+        const t = setTimeout(update, 150);
+        heroTear.push(() => clearTimeout(t));
+        return;
+      }
       apply();
     };
 
