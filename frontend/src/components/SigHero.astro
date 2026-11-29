@@ -74,6 +74,29 @@ const {
   // le JS par frame ne l'est jamais (cause des saccades). Le fondu
   // entrée/sortie est en opacity par item — pas de mask-image sur le
   // conteneur, qui forçait le repaint du groupe à chaque frame.
+  // ClientRouter : ce module ne s'exécute qu'à la première visite —
+  // l'orbite est ré-initialisée via astro:page-load à chaque changement
+  // de catégorie, et les listeners/animations de l'ancien DOM sont
+  // libérés avant le swap (astro:before-swap).
+  let heroTear: Array<() => void> = [];
+  const heroTearRun = () => {
+    heroTear.forEach((f) => f());
+    heroTear = [];
+  };
+  const heroListen = (
+    t: EventTarget,
+    e: string,
+    f: (ev: any) => void,
+    o?: AddEventListenerOptions
+  ) => {
+    t.addEventListener(e, f, o);
+    heroTear.push(() => t.removeEventListener(e, f, o));
+  };
+  document.addEventListener('astro:before-swap', heroTearRun);
+
+  function initSigHero() {
+    heroTearRun();
+
   const sigHero = document.querySelector('.sig-hero');
   const sigOrbit = sigHero?.querySelector('.sig-hero__orbit');
   if (sigHero && sigOrbit) {
@@ -244,7 +267,7 @@ const {
       sigOrbit.classList.add('is-dragging');
       e.preventDefault(); // empêche le drag natif de l'image
     });
-    window.addEventListener('pointermove', (e) => {
+    heroListen(window, 'pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - dragX;
       dragX = e.clientX;
@@ -267,16 +290,22 @@ const {
       anims.forEach((a) => a.play());
       sigOrbit.classList.remove('is-dragging');
     };
-    window.addEventListener('pointerup', endDrag);
-    window.addEventListener('pointercancel', endDrag);
+    heroListen(window, 'pointerup', endDrag);
+    heroListen(window, 'pointercancel', endDrag);
 
-    mqDesktop.addEventListener('change', update);
-    mqReduced.addEventListener('change', update);
-    window.addEventListener('resize', () => {
+    heroListen(mqDesktop, 'change', update);
+    heroListen(mqReduced, 'change', update);
+    heroListen(window, 'resize', () => {
       if (!mqDesktop.matches) return;
       measure();
       apply();
     });
     update();
+    heroTear.push(() => {
+      anims.forEach((a) => a.cancel());
+      anims = [];
+    });
   }
+    }
+    document.addEventListener('astro:page-load', initSigHero);
 </script>
