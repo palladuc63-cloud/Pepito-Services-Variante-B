@@ -723,6 +723,12 @@ a.sig-topbar__item:hover {
   margin-top: -2.5rem;
 }
 
+/* Pour la mini pelle : le sujet est plus petit dans le cadre que les autres icônes.
+   On l'agrandit de 25% pour que la taille apparente soit identique. */
+.sig-hero__orbit-item--tall img {
+  transform: scale(1.25);
+}
+
 @media (min-width: 900px) {
   .sig-hero__orbit.is-running {
     display: block;
