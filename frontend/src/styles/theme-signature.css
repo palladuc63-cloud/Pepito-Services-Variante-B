@@ -717,6 +717,12 @@ a.sig-topbar__item:hover {
   color: var(--ink);
 }
 
+/* Pour les icônes avec plus de transparence en bas (minipelle : 122px vs 76px standard),
+   on remonte le label d'autant pour que l'espacement visuel soit identique. */
+.sig-hero__orbit-item--tall .sig-hero__orbit-label {
+  margin-top: -2.5rem;
+}
+
 @media (min-width: 900px) {
   .sig-hero__orbit.is-running {
     display: block;
