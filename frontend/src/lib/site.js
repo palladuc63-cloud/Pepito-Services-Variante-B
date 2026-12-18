@@ -31,6 +31,7 @@ export async function getSite() {
         image: c.image,
         group: c.group,
         desc: c.desc,
+        prestations: c.prestations,
       })),
     },
     { label: 'Réalisations', href: '/realisations/', icon: 'grid' },

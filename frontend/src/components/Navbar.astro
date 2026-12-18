@@ -119,7 +119,15 @@ const navLinks = settings.nav.map((link) => {
                                   </span>
                                   <span class="nav-dd__label">
                                     {child.label}
-                                    {child.desc && <span class="nav-dd__gloss">{child.desc}</span>}
+                                    {child.prestations?.length ? (
+                                      <span class="nav-dd__gloss nav-dd__gloss--list">
+                                        {child.prestations.map((p) => (
+                                          <span class="nav-dd__prestation">{p}</span>
+                                        ))}
+                                      </span>
+                                    ) : (
+                                      child.desc && <span class="nav-dd__gloss">{child.desc}</span>
+                                    )}
                                   </span>
                                 </a>
                                 {child.subs?.length ? (
