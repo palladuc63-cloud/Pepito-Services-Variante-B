@@ -155,9 +155,10 @@ export function catProjects(cat: ServiceCategory, projects: Project[]): Project[
   );
 }
 
-// Images du carrousel hero : celles de la sous-catégorie d'abord,
-// complétées par les autres réalisations.
+// Images du carrousel hero : heroImages local quand défini, sinon les
+// réalisations de la sous-catégorie puis les autres réalisations.
 export function heroImagesFor(cat: ServiceCategory, projects: Project[], max = 6): string[] {
+  if (cat.heroImages?.length) return cat.heroImages.slice(0, max);
   const inCat = catProjects(cat, projects);
   const rest = projects.filter((p) => !inCat.includes(p));
   const urls = (p: Project) =>
@@ -165,5 +166,5 @@ export function heroImagesFor(cat: ServiceCategory, projects: Project[], max = 6
       ? p.images.map((i) => i.imageUrl)
       : [p.imageUrl]
     ).filter(Boolean) as string[];
-  return [...(cat.heroImages ?? []), ...[...inCat, ...rest].flatMap(urls)].slice(0, max);
+  return [...inCat, ...rest].flatMap(urls).slice(0, max);
 }
