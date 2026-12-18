@@ -660,18 +660,24 @@ a.sig-topbar__item:hover {
     clip-path: polygon(58% 0, 100% 0, 100% 100%, 38% 100%);
   }
 
-  /* Variante « encadrée » : boîte 16:9 centrée dans le pan droit — les
-     visuels dédiés (16:9) restent entièrement visibles, aucun recadrage. */
+  /* Variante « encadrée » : boîte 16:9 occupant toute la hauteur du pan
+     droit (collée au header, pas de bandeau vide) — les visuels dédiés
+     restent entièrement visibles grâce à object-fit: contain. */
   .sig-hero__photo--framed {
     inset: auto;
-    top: 50%;
+    top: 0;
+    bottom: 0;
     right: 0;
-    bottom: auto;
     left: auto;
-    transform: translateY(-50%);
-    width: min(58%, 760px);
+    height: 100%;
+    width: auto;
+    max-width: 74%;
     aspect-ratio: 16 / 9;
     clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .sig-hero__photo--framed img {
+    object-fit: contain;
   }
 }
 
