@@ -776,6 +776,15 @@ a.sig-topbar__item:hover {
   padding-block: clamp(2.5rem, 5vw, 4rem);
 }
 
+/* Temps de lecture après la vidéo du portail : la section respirante
+   laisse le portail ouvert s'installer avant que le contenu suivant
+   n'apparaisse. */
+@media (min-width: 900px) {
+  .sig-about {
+    padding-top: clamp(7rem, 15vh, 11rem);
+  }
+}
+
 .sig-about__grid {
   display: grid;
   gap: 2rem;

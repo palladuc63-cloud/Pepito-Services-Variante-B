@@ -729,7 +729,11 @@ const jsonLd = [{
           },
           mqNarrowRv.matches
             ? { threshold: 0, rootMargin: '0px 0px -40% 0px' }
-            : { threshold: 0.2 }
+            // Desktop : la révélation attend ~45 % de visibilité —
+            // la section est bien installée à l'écran avant d'apparaître
+            // (avant : 0.2 → le contenu poppait ~0,5 écran après la fin
+            // de la vidéo du portail, sans temps de lecture).
+            : { threshold: 0.45 }
         );
         if (mqNarrowRv.matches) {
           aboutRv

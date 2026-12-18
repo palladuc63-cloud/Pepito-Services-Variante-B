@@ -52,24 +52,17 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
 <style>
   .gate-scene {
     position: relative;
-    height: 320vh;
-    /* Remonte encore plus haut pour que la vidéo couvre tout l'écran
-       dès le chargement : la section commence immédiatement sous le
-       header, la vidéo est en sticky dès le départ → pas de scroll
-       libre avant l'animation. */
-    margin-top: -100vh;
+    /* Piste allongée : ~400vh de scroll pour parcourir la vidéo de
+       5 s — le portail s'ouvre image par image au lieu d'être zappé
+       par un scroll rapide. */
+    height: 500vh;
+    /* Pas de chevauchement : la vidéo ne se déclenche que quand la
+       section arrive réellement à l'écran (avant : margin-top -100vh
+       la lançait pendant les sections précédentes). */
+    margin-top: 0;
     /* Fond uni (sans le grain du body) : la zone entre la courbe du
        hero et le haut de la vidéo reste propre et plane. */
     background: var(--paper, #eeece6);
-  }
-
-  /* Mobile : compensation du décalage de la barre d'URL qui se rétracte
-     au premier scroll (safe-area-inset-top renvoie la hauteur de la
-     zone de sécurité en haut de l'écran sur iOS/Android). */
-  @supports (padding: env(safe-area-inset-top)) {
-    .gate-scene {
-      margin-top: calc(-100vh + env(safe-area-inset-top));
-    }
   }
   .gate-scene__sticky {
     position: sticky;
@@ -252,22 +245,75 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
   }
   @media (max-width: 900px) {
     .gate-scene {
-      height: 260vh;
+      height: 380vh;
     }
   }
 </style>
 
 <script>
-  const gateScene = document.querySelector<HTMLElement>('.gate-scene');
-  const video = gateScene?.querySelector<HTMLVideoElement>('video');
-  const welcome = gateScene?.querySelector<HTMLElement>('.gate-scene__welcome');
-  const hint = gateScene?.querySelector<HTMLElement>('.gate-scene__hint');
+  // ClientRouter : le script ne s'exécute qu'à la première visite —
+  // l'init est relancée via astro:page-load à chaque retour sur la
+  // page, et les listeners de l'ancien DOM sont libérés avant le swap
+  // (astro:before-swap) pour ne pas empiler des handlers détachés.
+  let gateTear: Array<() => void> = [];
+  const gateTearRun = () => {
+    gateTear.forEach((f) => f());
+    gateTear = [];
+  };
+  const gateListen = (
+    t: EventTarget,
+    e: string,
+    f: (ev: any) => void,
+    o?: AddEventListenerOptions
+  ) => {
+    t.addEventListener(e, f, o);
+    gateTear.push(() => t.removeEventListener(e, f, o));
+  };
+  document.addEventListener('astro:before-swap', gateTearRun);
 
-  if (gateScene && video) {
+  // Une fois le portail entièrement ouvert, la vidéo reste figée sur
+  // sa dernière image — y compris après une navigation ClientRouter
+  // (le flag survit au swap via sessionStorage, réinitialisé à la
+  // prochaine session/nouvel onglet).
+  const PLAYED_KEY = 'pepito-gate-played';
+
+  function initGateScene() {
+    gateTearRun();
+
+    const gateScene = document.querySelector<HTMLElement>('.gate-scene');
+    const video = gateScene?.querySelector<HTMLVideoElement>('video');
+    const welcome = gateScene?.querySelector<HTMLElement>('.gate-scene__welcome');
+    const hint = gateScene?.querySelector<HTMLElement>('.gate-scene__hint');
+
+    if (!gateScene || !video) return;
+
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-    video.addEventListener('error', () => gateScene.classList.add('gate-scene--fallback'));
+    gateListen(video, 'error', () => gateScene.classList.add('gate-scene--fallback'));
+
+    let played = false;
+    try {
+      played = sessionStorage.getItem(PLAYED_KEY) === '1';
+    } catch {}
+
+    // Déjà joué (retour sur la page) : état final immédiat — vidéo sur
+    // sa dernière frame, accueil affiché, hint masqué. Pas de scrub.
+    if (played && !reduced) {
+      const parkAtEnd = () => {
+        if (video.duration > 0)
+          video.currentTime = Math.max(0, video.duration - 0.05);
+      };
+      if (video.readyState >= 1) parkAtEnd();
+      else gateListen(video, 'loadedmetadata', parkAtEnd);
+      video.style.opacity = '1';
+      if (welcome) {
+        welcome.style.opacity = '1';
+        welcome.style.transform = 'translateY(0)';
+      }
+      if (hint) hint.style.opacity = '0';
+      return;
+    }
 
     let target = 0;
     let visT = 0;
@@ -308,19 +354,19 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
 
     // Chevauchement sous le header (margin-top négative) : la vidéo est
     // déjà épinglée au chargement — on la soustrait pour que le scrub
-    // démarre à 0 quand même.
+    // démarre à 0 quand même. (margin-top désormais 0 → overlap = 0.)
     const overlap = -parseFloat(getComputedStyle(gateScene).marginTop) || 0;
-
-    // One-shot : une fois le portail entièrement ouvert, il le reste
-    // (vidéo figée sur la fin + bloc bienvenue affiché) même en
-    // remontant — le reset n'a lieu qu'au rechargement de la page.
-    let played = false;
 
     const onScroll = () => {
       const rect = gateScene.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
       let t = clamp01((-rect.top - overlap) / (rect.height - window.innerHeight));
-      if (t >= 0.995) played = true;
+      if (t >= 0.995) {
+        played = true;
+        try {
+          sessionStorage.setItem(PLAYED_KEY, '1');
+        } catch {}
+      }
       if (played) t = 1;
       target = t;
       visT = clamp01(1 - rect.top / window.innerHeight);
@@ -328,14 +374,16 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
     };
 
     if (reduced) {
-      video.addEventListener('loadedmetadata', () => {
+      gateListen(video, 'loadedmetadata', () => {
         video.currentTime = video.duration * 0.5;
       });
       video.style.opacity = '1';
       if (welcome) welcome.style.opacity = '1';
     } else {
-      window.addEventListener('scroll', onScroll, { passive: true });
+      gateListen(window, 'scroll', onScroll, { passive: true });
       onScroll();
     }
   }
+
+  document.addEventListener('astro:page-load', initGateScene);
 </script>
