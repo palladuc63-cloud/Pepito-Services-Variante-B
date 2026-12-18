@@ -33,7 +33,7 @@ export const signature = {
     { img: isoPalissade, label: 'Palissade occultante', href: `${base}clotures-alu-palissades/` },
     { img: isoPortail, label: 'Portails & portillons', href: `${base}portails-portillons/` },
     { img: isoMotorisation, label: 'Motorisation', href: `${base}motorisation-portail/` },
-    { img: isoMinipelle, label: 'Terrassement mini-pelle', href: `${base}terrassement-mini-pelle/` },
+    { img: isoMinipelle, label: 'Terrassement mini-pelle', href: `${base}terrassement-mini-pelle/`, cls: 'is-minipelle' },
   ],
   benefitsTitle: 'Pourquoi choisir nos clôtures et portails ?',
   benefits: [

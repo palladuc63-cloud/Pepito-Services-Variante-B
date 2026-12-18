@@ -753,6 +753,12 @@ const navLinks = settings.nav.map((link) => {
     display: block;
   }
 
+  /* Vignette mini-pelle agrandie dans le dropdown et le menu mobile. */
+  .nav-dd__thumb[src*="minipelle"],
+  .mobile-sub-thumb[src*="minipelle"] {
+    transform: scale(1.2);
+  }
+
   .nav-dd__subs {
     display: flex;
     flex-wrap: wrap;

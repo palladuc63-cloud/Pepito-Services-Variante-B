@@ -513,6 +513,11 @@ a.sig-topbar__item:hover {
   background: transparent;
 }
 
+/* Icône de catégorie mini-pelle agrandie à côté du titre. */
+.sig-hero__cat[src*="minipelle"] {
+  width: clamp(12.75rem, 24vw, 18.75rem);
+}
+
 .sig-hero__sub {
   margin: 0 0 1.75rem;
   max-width: 46ch;
@@ -708,6 +713,21 @@ a.sig-topbar__item:hover {
 .sig-hero__orbit-item:hover img,
 .sig-hero__orbit-item:focus-visible img {
   transform: scale(1.15);
+}
+
+/* Mini-pelle : picto agrandi pour égaliser la taille apparente avec
+   les autres activités (1,15 au repos, 1,3 au survol). */
+.sig-hero__orbit-item.is-minipelle img {
+  transform: scale(1.15);
+}
+
+.sig-hero__orbit-item.is-minipelle:hover img,
+.sig-hero__orbit-item.is-minipelle:focus-visible img {
+  transform: scale(1.3);
+}
+
+.sig-hero__orbit-item.is-minipelle .sig-hero__orbit-label {
+  margin-top: -1.9rem;
 }
 
 .sig-hero__orbit-label {
