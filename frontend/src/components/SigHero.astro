@@ -7,6 +7,7 @@ interface Props {
   title?: string;
   subtitle?: string;
   iconSrc?: string;
+  imageFramed?: boolean;
   ctaPrimary?: { label: string; href: string };
   ctaSecondary?: { label: string; href: string };
 }
@@ -16,6 +17,7 @@ const {
   title = signature.heroTitle,
   subtitle = signature.heroSubtitle,
   iconSrc,
+  imageFramed = false,
   ctaPrimary = signature.ctaPrimary,
   ctaSecondary = signature.ctaSecondary,
 } = Astro.props;
@@ -40,7 +42,7 @@ const {
     </div>
     <div class="sig-hero__visual">
       {images.length > 0 && (
-        <div class="sig-hero__photo">
+        <div class:list={['sig-hero__photo', { 'sig-hero__photo--framed': imageFramed }]}>
           {images.map((src, i) => (
             <img
               src={src}

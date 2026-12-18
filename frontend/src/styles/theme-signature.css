@@ -659,6 +659,26 @@ a.sig-topbar__item:hover {
     aspect-ratio: auto;
     clip-path: polygon(58% 0, 100% 0, 100% 100%, 38% 100%);
   }
+
+  /* Variante « encadrée » : boîte 16:9 centrée dans le pan droit — les
+     visuels dédiés (16:9) restent entièrement visibles, aucun recadrage. */
+  .sig-hero__photo--framed {
+    inset: auto;
+    top: 50%;
+    right: 0;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-50%);
+    width: min(58%, 760px);
+    aspect-ratio: 16 / 9;
+    clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* Mode encadré mobile : boîte 16:9 pleine largeur, image entière. */
+.sig-hero__photo--framed {
+  aspect-ratio: 16 / 9;
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
 }
 
 /* Pictos des activités roulant le long de la courbe du bas du hero :
