@@ -13,6 +13,11 @@ import terraNivellement from '../assets/terrassement/nivellement.webp';
 import terraTranchees from '../assets/terrassement/tranchees.webp';
 import terraCurage from '../assets/terrassement/curage-fosses.jpg';
 import terraArrachage from '../assets/terrassement/arrachage-haies.jpg';
+import terraPrepaDesktop from '../assets/terrassement/preparation-terrain-desktop.jpg';
+import terraNivellementDesktop from '../assets/terrassement/nivellement-desktop.jpg';
+import terraTrancheesDesktop from '../assets/terrassement/tranchees-desktop.jpg';
+import terraCurageDesktop from '../assets/terrassement/curage-fosses-desktop.jpg';
+import terraArrachageDesktop from '../assets/terrassement/arrachage-haies-desktop.jpg';
 import type { Project } from './types';
 
 export interface ServiceCategory {
@@ -32,8 +37,13 @@ export interface ServiceCategory {
   /** Prestations affichées en pastilles sous l'intro (optionnel). */
   prestations?: string[];
   /** Images locales prioritaires pour le carrousel hero (avant celles
-      des réalisations, optionnel). */
-  heroImages?: string[];
+      des réalisations, optionnel). `desktop` = variante ≥900 px. */
+  heroImages?: HeroImage[];
+}
+
+export interface HeroImage {
+  src: string;
+  desktop?: string;
 }
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
@@ -139,11 +149,11 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Arrachage de haies',
     ],
     heroImages: [
-      terraPrepa.src,
-      terraNivellement.src,
-      terraTranchees.src,
-      terraCurage.src,
-      terraArrachage.src,
+      { src: terraPrepa.src, desktop: terraPrepaDesktop.src },
+      { src: terraNivellement.src, desktop: terraNivellementDesktop.src },
+      { src: terraTranchees.src, desktop: terraTrancheesDesktop.src },
+      { src: terraCurage.src, desktop: terraCurageDesktop.src },
+      { src: terraArrachage.src, desktop: terraArrachageDesktop.src },
     ],
   },
 ];
@@ -157,7 +167,7 @@ export function catProjects(cat: ServiceCategory, projects: Project[]): Project[
 
 // Images du carrousel hero : heroImages local quand défini, sinon les
 // réalisations de la sous-catégorie puis les autres réalisations.
-export function heroImagesFor(cat: ServiceCategory, projects: Project[], max = 6): string[] {
+export function heroImagesFor(cat: ServiceCategory, projects: Project[], max = 6): HeroImage[] {
   if (cat.heroImages?.length) return cat.heroImages.slice(0, max);
   const inCat = catProjects(cat, projects);
   const rest = projects.filter((p) => !inCat.includes(p));
@@ -166,5 +176,8 @@ export function heroImagesFor(cat: ServiceCategory, projects: Project[], max = 6
       ? p.images.map((i) => i.imageUrl)
       : [p.imageUrl]
     ).filter(Boolean) as string[];
-  return [...inCat, ...rest].flatMap(urls).slice(0, max);
+  return [...inCat, ...rest]
+    .flatMap(urls)
+    .slice(0, max)
+    .map((src) => ({ src }));
 }

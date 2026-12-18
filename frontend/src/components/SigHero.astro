@@ -1,9 +1,10 @@
 ---
 import { signature } from '../data/signature';
 import Icon from './Icon.astro';
+import type { HeroImage } from '../data/service-categories';
 
 interface Props {
-  images: string[];
+  images: (string | HeroImage)[];
   title?: string;
   subtitle?: string;
   iconSrc?: string;
@@ -41,15 +42,23 @@ const {
     <div class="sig-hero__visual">
       {images.length > 0 && (
         <div class="sig-hero__photo">
-          {images.map((src, i) => (
-            <img
-              src={src}
-              alt={i === 0 ? 'Clôture rigide posée par Pépito Services' : ''}
-              aria-hidden={i === 0 ? undefined : 'true'}
-              style={`--d:${(i * 30) / images.length}s`}
-              loading={i === 0 ? 'eager' : 'lazy'}
-            />
-          ))}
+          {images.map((item, i) => {
+            const img = typeof item === 'string' ? { src: item } : item;
+            return (
+              <picture>
+                {img.desktop && (
+                  <source media="(min-width: 900px)" srcset={img.desktop} />
+                )}
+                <img
+                  src={img.src}
+                  alt={i === 0 ? 'Clôture rigide posée par Pépito Services' : ''}
+                  aria-hidden={i === 0 ? undefined : 'true'}
+                  style={`--d:${(i * 30) / images.length}s`}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              </picture>
+            );
+          })}
         </div>
       )}
     </div>
