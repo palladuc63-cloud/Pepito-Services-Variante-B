@@ -116,7 +116,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     label: 'Mini-pelle',
     title: 'Terrassement mini-pelle',
     subtitle:
-      'Préparation de terrain, fondations et tranchées — le sol prêt pour vos projets d’extérieur.',
+      'Préparation de terrain, nivellement, tranchées, curage de fosses, arrachage de haies.',
     icon: 'digger',
     image: isoMinipelle.src,
     group: 'Terrassement',
