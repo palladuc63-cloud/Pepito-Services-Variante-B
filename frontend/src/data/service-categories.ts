@@ -24,6 +24,8 @@ export interface ServiceCategory {
   /** Paragraphes d'introduction affichés sur la page catégorie,
       entre le hero et les réalisations. */
   intro: string[];
+  /** Prestations affichées en pastilles sous l'intro (optionnel). */
+  prestations?: string[];
 }
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
@@ -120,9 +122,13 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     group: 'Terrassement',
     desc: 'Préparation de terrain et fondations',
     catSlug: 'terrassements',
-    intro: [
-      'Un terrain mal préparé coûte cher en corrections. Le terrassement mini-pelle permet de mettre à niveau, d’ouvrir des tranchées ou de préparer les fondations pour une clôture, un portail ou une terrasse — proprement et efficacement.',
-      'À Thiers et dans le Puy-de-Dôme, nous intervenons pour tous les travaux de terrassement extérieur : préparation du sol, excavation, nivellement, tranchées pour évacuation ou alimentation. La mini-pelle permet d’accéder aux endroits étroits et difficiles, là où une grosse machine ne pourrait pas passer.',
+    intro: [],
+    prestations: [
+      'Préparation de terrain',
+      'Nivellement',
+      'Tranchées',
+      'Curage de fosses',
+      'Arrachage de haies',
     ],
   },
 ];

@@ -62,5 +62,12 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      // Dev local : images et API publique servies par la prod
+      proxy: {
+        '/uploads': 'https://www.pepito-services.fr',
+        '/api': 'https://www.pepito-services.fr',
+      },
+    },
   },
 });

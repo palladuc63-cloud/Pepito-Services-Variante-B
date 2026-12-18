@@ -26,12 +26,22 @@ const base = import.meta.env.BASE_URL;
   />
 
   {
-    cat.intro?.length ? (
+    cat.intro?.length || cat.prestations?.length ? (
       <section class="sig-intro">
         <div class="container">
-          {cat.intro.map((p) => (
+          {cat.intro?.map((p) => (
             <p class="sig-intro__p">{p}</p>
           ))}
+          {cat.prestations?.length ? (
+            <ul class="sig-prestations">
+              {cat.prestations.map((item) => (
+                <li class="sig-prestations__item">
+                  <Icon name="check" size={15} class="sig-prestations__icon" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </section>
     ) : null
@@ -84,6 +94,38 @@ const base = import.meta.env.BASE_URL;
 
   .sig-intro__p + .sig-intro__p {
     margin-top: 1.5rem;
+  }
+
+  .sig-intro__p + .sig-prestations {
+    margin-top: 1.75rem;
+  }
+
+  .sig-prestations {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .sig-prestations__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--forest) 28%, transparent);
+    border-radius: 999px;
+    background: var(--forest-soft);
+    color: var(--forest-dark);
+    font-size: clamp(0.85rem, 1.2vw, 0.95rem);
+    font-weight: 600;
+  }
+
+  .sig-prestations__icon {
+    color: var(--forest);
+    flex-shrink: 0;
   }
 
   .sig-cat__grid {
