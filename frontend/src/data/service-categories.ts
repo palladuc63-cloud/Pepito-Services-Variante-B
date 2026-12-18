@@ -8,6 +8,11 @@ import isoPalissade from '../assets/iso/palissade.webp';
 import isoPortail from '../assets/iso/portail.webp';
 import isoMotorisation from '../assets/iso/motorisation.webp';
 import isoMinipelle from '../assets/iso/minipelle.webp';
+import terraPrepa from '../assets/terrassement/preparation-terrain.webp';
+import terraNivellement from '../assets/terrassement/nivellement.webp';
+import terraTranchees from '../assets/terrassement/tranchees.webp';
+import terraCurage from '../assets/terrassement/curage-fosses.jpg';
+import terraArrachage from '../assets/terrassement/arrachage-haies.jpg';
 import type { Project } from './types';
 
 export interface ServiceCategory {
@@ -26,6 +31,9 @@ export interface ServiceCategory {
   intro: string[];
   /** Prestations affichées en pastilles sous l'intro (optionnel). */
   prestations?: string[];
+  /** Images locales prioritaires pour le carrousel hero (avant celles
+      des réalisations, optionnel). */
+  heroImages?: string[];
 }
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
@@ -130,6 +138,13 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Curage de fosses',
       'Arrachage de haies',
     ],
+    heroImages: [
+      terraPrepa.src,
+      terraNivellement.src,
+      terraTranchees.src,
+      terraCurage.src,
+      terraArrachage.src,
+    ],
   },
 ];
 
@@ -150,5 +165,5 @@ export function heroImagesFor(cat: ServiceCategory, projects: Project[], max = 6
       ? p.images.map((i) => i.imageUrl)
       : [p.imageUrl]
     ).filter(Boolean) as string[];
-  return [...inCat, ...rest].flatMap(urls).slice(0, max);
+  return [...(cat.heroImages ?? []), ...[...inCat, ...rest].flatMap(urls)].slice(0, max);
 }
