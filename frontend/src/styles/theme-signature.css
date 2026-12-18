@@ -513,9 +513,12 @@ a.sig-topbar__item:hover {
   background: transparent;
 }
 
-/* Icône de catégorie mini-pelle agrandie à côté du titre. */
+/* Icône de catégorie mini-pelle agrandie à côté du titre ; marge
+   négative : le titre empiète sur la zone transparente de la vignette
+   iso pour rapprocher visuellement texte et picto. */
 .sig-hero__cat[src*="minipelle"] {
   width: clamp(12.75rem, 24vw, 18.75rem);
+  margin-right: -3rem;
 }
 
 .sig-hero__sub {
