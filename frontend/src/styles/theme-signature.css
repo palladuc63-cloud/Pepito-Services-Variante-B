@@ -265,17 +265,8 @@ a.sig-topbar__item:hover {
   color: var(--stone);
 }
 
-/* Prestations empilées dans le dropdown (ex. mini-pelle) — même
-   vocabulaire que la gloss, une ligne par prestation. */
-.nav-dd__prestation {
-  display: block;
-}
-
-.nav-dd__prestation::before {
-  content: '·';
-  margin-right: 0.3rem;
-  color: var(--forest);
-}
+/* Prestations dans le dropdown (ex. mini-pelle) : texte continu
+   séparé par des virgules, même style que la gloss. */
 
 /* Carte promo du mega-panel (façon « update card » de Tiquo). */
 .nav-dd__promo {
