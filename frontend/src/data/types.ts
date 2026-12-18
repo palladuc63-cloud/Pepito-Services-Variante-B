@@ -20,6 +20,7 @@ export interface NavLink {
     icon?: string;
     group?: string;
     desc?: string;
+    prestations?: string[];
     subs?: { label: string; href: string }[];
   }[];
 }

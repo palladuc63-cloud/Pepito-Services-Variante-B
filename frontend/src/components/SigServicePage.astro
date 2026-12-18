@@ -3,12 +3,12 @@ import SigHero from './SigHero.astro';
 import ProjectCard from './ProjectCard.astro';
 import Icon from './Icon.astro';
 import type { Project } from '../data/types';
-import type { ServiceCategory } from '../data/service-categories';
+import type { ServiceCategory, HeroImage } from '../data/service-categories';
 
 interface Props {
   cat: ServiceCategory;
   projects: Project[];
-  heroImages: string[];
+  heroImages: (string | HeroImage)[];
 }
 
 const { cat, projects, heroImages } = Astro.props;
