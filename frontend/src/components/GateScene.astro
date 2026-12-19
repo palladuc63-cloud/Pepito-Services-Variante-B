@@ -64,6 +64,13 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
        hero et le haut de la vidéo reste propre et plane. */
     background: var(--paper, #eeece6);
   }
+  /* Séquence déjà jouée : la scène finale (battants ouverts + logo)
+     tient l'écran, mais la piste redevient compacte — sinon 500vh
+     d'image figée séparaient le visiteur des sections suivantes. */
+  .gate-scene--played {
+    height: 100vh;
+    height: 100svh;
+  }
   .gate-scene__sticky {
     position: sticky;
     top: 0;
@@ -247,6 +254,10 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
     .gate-scene {
       height: 380vh;
     }
+    .gate-scene--played {
+      height: 100vh;
+      height: 100svh;
+    }
   }
 </style>
 
@@ -300,6 +311,7 @@ const videoSrc = `${import.meta.env.BASE_URL}gate/gate-scroll.mp4`;
     // Déjà joué (retour sur la page) : état final immédiat — vidéo sur
     // sa dernière frame, accueil affiché, hint masqué. Pas de scrub.
     if (played && !reduced) {
+      gateScene.classList.add('gate-scene--played');
       const parkAtEnd = () => {
         if (video.duration > 0)
           video.currentTime = Math.max(0, video.duration - 0.05);
