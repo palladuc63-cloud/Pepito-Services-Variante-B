@@ -4,6 +4,7 @@ import ProjectCard from './ProjectCard.astro';
 import Icon from './Icon.astro';
 import type { Project } from '../data/types';
 import type { ServiceCategory, HeroImage } from '../data/service-categories';
+import { getBlocksMap, blockText } from '../lib/blocks.js';
 
 interface Props {
   cat: ServiceCategory;
@@ -13,6 +14,18 @@ interface Props {
 
 const { cat, projects, heroImages } = Astro.props;
 const base = import.meta.env.BASE_URL;
+
+// Section « activités » : textes par défaut dans service-categories,
+// surchargeables via les blocs de contenu du BO
+// (<slug>.acts.title|sub, <slug>.act<n>.title|text).
+const blk = await getBlocksMap();
+const actsTitle = blockText(blk, `${cat.slug}.acts.title`, cat.actsTitle ?? '');
+const actsSub = blockText(blk, `${cat.slug}.acts.sub`, cat.actsSub ?? '');
+const acts = cat.activities?.map((a, i) => ({
+  ...a,
+  title: blockText(blk, `${cat.slug}.act${i + 1}.title`, a.title),
+  text: blockText(blk, `${cat.slug}.act${i + 1}.text`, a.text),
+}));
 ---
 
 <div class="signature-home">
@@ -42,6 +55,33 @@ const base = import.meta.env.BASE_URL;
               ))}
             </ul>
           ) : null}
+        </div>
+      </section>
+    ) : null
+  }
+
+  {
+    acts?.length ? (
+      <section class="sig-acts">
+        <div class="container">
+          {actsTitle ? <h2 class="sig-title" set:html={actsTitle} /> : null}
+          {actsSub ? <p class="sig-acts__lead" set:html={actsSub} /> : null}
+          <ol class="sig-acts__grid">
+            {acts.map((a, i) => (
+              <li class="sig-act">
+                <span class="sig-act__num">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="sig-act__title" set:html={a.title} />
+                <p class="sig-act__text" set:html={a.text} />
+                <img class="sig-act__icon" src={a.icon} alt="" loading="lazy" aria-hidden="true" />
+              </li>
+            ))}
+            <li class="sig-act sig-act--cta">
+              <p class="sig-act__cta-text">Un chantier à la mini-pelle&nbsp;?</p>
+              <a href={`${base}contact/`} class="sig-act__cta-link">
+                Demander un devis<Icon name="move-right" size={16} />
+              </a>
+            </li>
+          </ol>
         </div>
       </section>
     ) : null
@@ -128,6 +168,172 @@ const base = import.meta.env.BASE_URL;
     flex-shrink: 0;
   }
 
+  /* ── Activités détaillées : cartes numérotées soudées par des filets
+     fins (esprit « grille »), icône iso en filigrane. ── */
+  .sig-acts {
+    padding-block: clamp(2rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .sig-acts__lead {
+    max-width: 52rem;
+    margin: 0.9rem auto 0;
+    text-align: center;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--stone);
+  }
+
+  .sig-acts__grid {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: color-mix(in srgb, var(--forest) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--forest) 22%, transparent);
+    border-radius: var(--r-card, 18px);
+    overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .sig-acts__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sig-acts__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .sig-act {
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+    padding: 1.75rem 1.6rem 2.25rem;
+    min-height: 11rem;
+    transition:
+      transform 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  /* Hover : légère élévation au-dessus des filets, filigrane qui
+     grossit et gagne en présence. Carte carrée, sans teinte —
+     l'effet « grille soudée » est préservé. */
+  .sig-act:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 34px color-mix(in srgb, var(--forest) 20%, transparent);
+    z-index: 1;
+  }
+
+  .sig-act:hover .sig-act__icon {
+    transform: scale(1.15);
+    opacity: 0.55;
+  }
+
+  .sig-act__num {
+    font-family: var(--font-barlow, var(--font-heading));
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    color: var(--forest);
+  }
+
+  .sig-act__title {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .sig-act__text {
+    margin: 0.65rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    max-width: 92%;
+  }
+
+  /* Icône iso en filigrane : fond blanc de l'image gommé par le
+     multiply sur la carte claire, opacité réduite. */
+  .sig-act__icon {
+    position: absolute;
+    right: -0.75rem;
+    bottom: -0.75rem;
+    width: 8.5rem;
+    height: auto;
+    mix-blend-mode: multiply;
+    opacity: 0.4;
+    pointer-events: none;
+    transform-origin: 100% 100%;
+    transition:
+      transform 0.35s ease,
+      opacity 0.35s ease;
+  }
+
+  /* Tuile CTA : comble la dernière cellule de la grille et pousse
+     vers le formulaire de devis. */
+  .sig-act--cta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1rem;
+    background: color-mix(in srgb, var(--forest-soft) 55%, var(--paper));
+  }
+
+  .sig-act__cta-text {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .sig-act__cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--paper);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+
+  .sig-act__cta-link:hover {
+    background: var(--forest-dark);
+  }
+
+  /* Révélation au scroll : .rv est posée par le script uniquement —
+     sans JS tout reste affiché. */
+  .sig-acts.rv .sig-act {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.55s ease,
+      transform 0.55s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  .sig-acts.is-in .sig-act {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sig-acts.is-in .sig-act:nth-child(2) { transition-delay: 0.08s; }
+  .sig-acts.is-in .sig-act:nth-child(3) { transition-delay: 0.16s; }
+  .sig-acts.is-in .sig-act:nth-child(4) { transition-delay: 0.24s; }
+  .sig-acts.is-in .sig-act:nth-child(5) { transition-delay: 0.32s; }
+  .sig-acts.is-in .sig-act:nth-child(6) { transition-delay: 0.4s; }
+
   .sig-cat__grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -160,3 +366,38 @@ const base = import.meta.env.BASE_URL;
     text-align: center;
   }
 </style>
+
+<script>
+  // Révélation des cartes activités au scroll — .rv posée par JS,
+  // ré-init à chaque navigation ClientRouter (astro:page-load).
+  let actsTear: Array<() => void> = [];
+  const actsTearRun = () => {
+    actsTear.forEach((f) => f());
+    actsTear = [];
+  };
+  document.addEventListener('astro:before-swap', actsTearRun);
+
+  function initSigActs() {
+    actsTearRun();
+    const el = document.querySelector<HTMLElement>('.sig-acts');
+    if (!el) return;
+    el.classList.add('rv');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          el.classList.add('is-in');
+          io.disconnect();
+          // Révélation terminée (~1 s) : on retire rv/is-in pour que les
+          // délais en cascade ne freinent pas les transitions du hover.
+          const t = setTimeout(() => el.classList.remove('rv', 'is-in'), 1300);
+          actsTear.push(() => clearTimeout(t));
+        }
+      },
+      { threshold: 0, rootMargin: '0px 0px -20% 0px' }
+    );
+    io.observe(el);
+    actsTear.push(() => io.disconnect());
+  }
+
+  document.addEventListener('astro:page-load', initSigActs);
+</script>

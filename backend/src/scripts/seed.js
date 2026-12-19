@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sql, eq } from 'drizzle-orm';
 import { db } from '../db.js';
-import { users, categories, services, projects, settings, contentBlocks } from '../db/schema.js';
+import { users, categories, services, projects, projectImages, settings, contentBlocks } from '../db/schema.js';
 import { hashPassword } from '../utils/auth.js';
 import { slugify } from '../utils/slug.js';
 
@@ -298,6 +298,40 @@ async function main() {
     console.log('Réalisations déjà présentes, ignorées.');
   }
 
+  // Réalisations terrassement — visuels du slideshow hero de la page
+  // (illustrations ; le client remplacera par ses photos de chantier).
+  // Insertion par slug : fonctionne même si la table n'est pas vide.
+  const projetsTerra = [
+    { slug: 'preparation-de-terrain', title: 'Préparation de terrain', summary: 'Débroussaillage et mise à nu du terrain avant aménagement — souches, pierres et accès dégagés à la mini-pelle.', img: 'terra-preparation-desktop.jpg', gallery: ['terra-preparation-desktop.jpg', 'terra-preparation-mobile.webp'] },
+    { slug: 'nivellement-de-terrain', title: 'Nivellement de terrain', summary: 'Réglage du sol à la lame : creux comblés, reliefs arasés, terrain plat et stable prêt pour la suite du chantier.', img: 'terra-nivellement-desktop.jpg', gallery: ['terra-nivellement-desktop.jpg', 'terra-nivellement-mobile.webp'] },
+    { slug: 'creusement-de-tranchees', title: 'Creusement de tranchées', summary: 'Tranchées régulières pour réseaux, drainages ou passages de gaines — déblai ordonné pour un remblaiement facile.', img: 'terra-tranchees-desktop.jpg', gallery: ['terra-tranchees-desktop.jpg', 'terra-tranchees-mobile.webp'] },
+    { slug: 'curage-de-fosse', title: 'Curage de fosse', summary: 'Fossé envahi par la vase et la végétation remis en état — écoulement restauré sans abîmer les berges.', img: 'terra-curage-desktop.jpg', gallery: ['terra-curage-desktop.jpg', 'terra-curage-mobile.jpg'] },
+    { slug: 'arrachage-de-haie', title: 'Arrachage de haie', summary: 'Haie et souches extraites racines comprises — terrain libéré proprement pour un nouvel aménagement.', img: 'terra-arrachage-desktop.jpg', gallery: ['terra-arrachage-desktop.jpg', 'terra-arrachage-mobile.jpg'] },
+  ];
+  let terraAdded = 0;
+  for (const [i, p] of projetsTerra.entries()) {
+    const [found] = await db.select().from(projects).where(eq(projects.slug, p.slug));
+    if (found) continue;
+    const [r] = await db.insert(projects).values({
+      slug: p.slug,
+      title: p.title,
+      categoryId: catIds['terrassements'],
+      summary: p.summary,
+      description: 'Visuel d’illustration — photos du chantier à ajouter.',
+      imageUrl: `/uploads/${p.img}`,
+      tags: ['À valider', 'mini-pelle'],
+      published: true,
+      sortOrder: 20 + i,
+    });
+    for (const [j, g] of p.gallery.entries()) {
+      await db.insert(projectImages).values({
+        projectId: r.insertId, imageUrl: `/uploads/${g}`, alt: p.title, sortOrder: j,
+      });
+    }
+    terraAdded++;
+  }
+  if (terraAdded) console.log(`${terraAdded} réalisations terrassement insérées.`);
+
   // 5. Settings — coordonnées en placeholder en attente du client
   const defaults = {
     site_name: 'Pépito Services',
@@ -362,6 +396,33 @@ async function main() {
     }
   }
   console.log('Blocs de contenu OK.');
+
+  // ── Page terrassement : section « activités » (cartes numérotées) ──
+  // Même mécanique que les blocs home — clés lues par SigServicePage
+  // (<slug>.acts.title|sub, <slug>.act<n>.title|text).
+  const terraBlocks = [
+    ['terrassement-mini-pelle.acts.title', 'Activités — titre de section', 'Cinq activités, une mini-pelle.'],
+    ['terrassement-mini-pelle.acts.sub', 'Activités — sous-titre', 'De la préparation du sol à l’arrachage des haies — la mini-pelle intervient seule ou en première étape de vos aménagements extérieurs.'],
+    ['terrassement-mini-pelle.act1.title', 'Activité 1 — titre', 'Préparation de terrain'],
+    ['terrassement-mini-pelle.act1.text', 'Activité 1 — texte', 'Débroussaillage, extraction des pierres et des souches, ouverture des accès : la mini-pelle met votre terrain à nu avant tout aménagement. Une première étape qui laisse un sol propre et prêt à travailler — idéale avant la pose d’une clôture.'],
+    ['terrassement-mini-pelle.act2.title', 'Activité 2 — titre', 'Nivellement'],
+    ['terrassement-mini-pelle.act2.text', 'Activité 2 — texte', 'Repérage des hauteurs puis réglage du sol à la lame et au godet : nous comblons les creux, rabotons les reliefs et préparons un sol plat et stable. La base indispensable d’une clôture bien alignée ou d’un aménagement durable.'],
+    ['terrassement-mini-pelle.act3.title', 'Activité 3 — titre', 'Tranchées'],
+    ['terrassement-mini-pelle.act3.text', 'Activité 3 — texte', 'Creusement de tranchées régulières pour vos réseaux, drainages, fondations de muret ou passages de gaines. Profondeur et largeur adaptées à chaque ouvrage, avec un déblai ordonné qui facilite le remblaiement.'],
+    ['terrassement-mini-pelle.act4.title', 'Activité 4 — titre', 'Curage de fosses'],
+    ['terrassement-mini-pelle.act4.text', 'Activité 4 — texte', 'Remise en état des fossés et points d’eau envahis par la vase et la végétation : la mini-pelle retire les dépôts, restaure l’écoulement et redonne au fossé son rôle de drainage, sans abîmer les berges.'],
+    ['terrassement-mini-pelle.act5.title', 'Activité 5 — titre', 'Arrachage de haies'],
+    ['terrassement-mini-pelle.act5.text', 'Activité 5 — texte', 'Extraction complète des haies, arbustes et souches gênantes — racines comprises. Le terrain est libéré proprement, prêt pour une nouvelle plantation, une clôture ou tout autre aménagement.'],
+  ];
+  for (const [blockKey, label, value] of terraBlocks) {
+    const [found] = await db.select().from(contentBlocks).where(eq(contentBlocks.blockKey, blockKey));
+    if (!found) {
+      await db.insert(contentBlocks).values({
+        pageKey: 'terrassement', zone: '_', blockKey, label, type: 'text', value,
+      });
+    }
+  }
+  console.log('Blocs terrassement OK.');
 
   console.log('Seed terminé.');
   process.exit(0);

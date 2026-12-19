@@ -18,6 +18,11 @@ import terraNivellementDesktop from '../assets/terrassement/nivellement-desktop.
 import terraTrancheesDesktop from '../assets/terrassement/tranchees-desktop.jpg';
 import terraCurageDesktop from '../assets/terrassement/curage-fosses-desktop.jpg';
 import terraArrachageDesktop from '../assets/terrassement/arrachage-haies-desktop.jpg';
+import actPreparation from '../assets/iso/act-preparation.webp';
+import actNivellement from '../assets/iso/act-nivellement.webp';
+import actTranchees from '../assets/iso/act-tranchees.webp';
+import actCurage from '../assets/iso/act-curage.webp';
+import actArrachage from '../assets/iso/act-arrachage.webp';
 import type { Project } from './types';
 
 export interface ServiceCategory {
@@ -39,6 +44,17 @@ export interface ServiceCategory {
   /** Images locales prioritaires pour le carrousel hero (avant celles
       des réalisations, optionnel). `desktop` = variante ≥900 px. */
   heroImages?: HeroImage[];
+  /** Section « activités » entre l'intro et les réalisations : titre,
+      sous-titre et cartes numérotées (icône iso en filigrane). */
+  actsTitle?: string;
+  actsSub?: string;
+  activities?: ServiceActivity[];
+}
+
+export interface ServiceActivity {
+  title: string;
+  text: string;
+  icon: string;
 }
 
 export interface HeroImage {
@@ -141,12 +157,35 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     desc: 'Préparation de terrain et fondations',
     catSlug: 'terrassements',
     intro: [],
-    prestations: [
-      'Préparation de terrain',
-      'Nivellement',
-      'Tranchées',
-      'Curage de fosses',
-      'Arrachage de haies',
+    actsTitle: 'Cinq activités, une mini-pelle.',
+    actsSub:
+      'De la préparation du sol à l’arrachage des haies — la mini-pelle intervient seule ou en première étape de vos aménagements extérieurs.',
+    activities: [
+      {
+        title: 'Préparation de terrain',
+        text: 'Débroussaillage, extraction des pierres et des souches, ouverture des accès : la mini-pelle met votre terrain à nu avant tout aménagement. Une première étape qui laisse un sol propre et prêt à travailler — idéale avant la pose d’une clôture.',
+        icon: actPreparation.src,
+      },
+      {
+        title: 'Nivellement',
+        text: 'Repérage des hauteurs puis réglage du sol à la lame et au godet : nous comblons les creux, rabotons les reliefs et préparons un sol plat et stable. La base indispensable d’une clôture bien alignée ou d’un aménagement durable.',
+        icon: actNivellement.src,
+      },
+      {
+        title: 'Tranchées',
+        text: 'Creusement de tranchées régulières pour vos réseaux, drainages, fondations de muret ou passages de gaines. Profondeur et largeur adaptées à chaque ouvrage, avec un déblai ordonné qui facilite le remblaiement.',
+        icon: actTranchees.src,
+      },
+      {
+        title: 'Curage de fosses',
+        text: 'Remise en état des fossés et points d’eau envahis par la vase et la végétation : la mini-pelle retire les dépôts, restaure l’écoulement et redonne au fossé son rôle de drainage, sans abîmer les berges.',
+        icon: actCurage.src,
+      },
+      {
+        title: 'Arrachage de haies',
+        text: 'Extraction complète des haies, arbustes et souches gênantes — racines comprises. Le terrain est libéré proprement, prêt pour une nouvelle plantation, une clôture ou tout autre aménagement.',
+        icon: actArrachage.src,
+      },
     ],
     heroImages: [
       { src: terraPrepa.src, desktop: terraPrepaDesktop.src },
