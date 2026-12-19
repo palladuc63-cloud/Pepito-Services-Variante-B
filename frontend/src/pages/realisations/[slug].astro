@@ -137,58 +137,61 @@ const jsonLd = [{
   {preview && (
     <div class="preview-banner">👁 Prévisualisation — ce brouillon n'est pas publié.</div>
   )}
-  <article class="section rp">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <a href={base}>Accueil</a>
-        <span class="breadcrumb-sep" aria-hidden="true">›</span>
-        <a href={`${base}realisations/`}>Réalisations</a>
-        {servicePage && (
-          <>
-            <span class="breadcrumb-sep" aria-hidden="true">›</span>
-            <a href={`${base}${servicePage.slug}/`}>{servicePage.label}</a>
-          </>
-        )}
-        <span class="breadcrumb-sep" aria-hidden="true">›</span>
-        <span aria-current="page">{project.title}</span>
-      </nav>
-
-      <header class="rp-head">
-        <p class="rp-eyebrow">Réalisation{project.category?.label ? ` — ${project.category.label}` : ''}</p>
-        <h1 class="rp-title">{displayTitle}</h1>
-        <ul class="rp-meta">
-          {project.city && (
-            <li>
-              {cityPage ? (
-                <a class="rp-chip" href={`${base}${cityPage.serviceSlug}/${cityPage.slug}/`}><Icon name="pin" size={14} /> {project.city}</a>
-              ) : (
-                <span class="rp-chip"><Icon name="pin" size={14} /> {project.city}</span>
-              )}
-            </li>
-          )}
-          {project.category?.label && (
-            <li>
-              {servicePage ? (
-                <a class="rp-chip" href={`${base}${servicePage.slug}/`}><Icon name={categoryIcon(project.category?.slug)} size={14} /> {project.category.label}</a>
-              ) : (
-                <span class="rp-chip"><Icon name={categoryIcon(project.category?.slug)} size={14} /> {project.category.label}</span>
-              )}
-            </li>
-          )}
-          {dateLabel && (
-            <li><span class="rp-chip"><Icon name="calendar" size={14} /> {dateLabel}</span></li>
-          )}
-        </ul>
-      </header>
-
+  <article class="rp">
+    <div class="rp-hero">
       {slides.length > 0 && (
-        <div class="rp-carousel"><ImageCarousel images={slides} coverName={`project-cover-${project.slug}`} /></div>
+        <img
+          class="rp-hero__bg"
+          src={slides[0].url}
+          alt={slides[0].alt}
+          fetchpriority="high"
+          transition:name={`project-cover-${project.slug}`}
+        />
       )}
+      <div class="rp-hero__scrim" aria-hidden="true"></div>
+      <div class="container rp-hero__inner">
+        <div class="rp-hero__main">
+          <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href={base}>Accueil</a>
+            <span class="breadcrumb-sep" aria-hidden="true">›</span>
+            <a href={`${base}realisations/`}>Réalisations</a>
+            {servicePage && (
+              <>
+                <span class="breadcrumb-sep" aria-hidden="true">›</span>
+                <a href={`${base}${servicePage.slug}/`}>{servicePage.label}</a>
+              </>
+            )}
+            <span class="breadcrumb-sep" aria-hidden="true">›</span>
+            <span aria-current="page">{project.title}</span>
+          </nav>
 
-      <div class="rp-layout">
-        <div class="rp-content">
-          {project.summary && <p class="project-lead">{project.summary}</p>}
-          {description && <div class="article-content" set:html={description} />}
+          <header class="rp-head">
+            <p class="rp-eyebrow">Réalisation{project.category?.label ? ` — ${project.category.label}` : ''}</p>
+            <h1 class="rp-title">{displayTitle}</h1>
+            <ul class="rp-meta">
+              {project.city && (
+                <li>
+                  {cityPage ? (
+                    <a class="rp-chip" href={`${base}${cityPage.serviceSlug}/${cityPage.slug}/`}><Icon name="pin" size={14} /> {project.city}</a>
+                  ) : (
+                    <span class="rp-chip"><Icon name="pin" size={14} /> {project.city}</span>
+                  )}
+                </li>
+              )}
+              {project.category?.label && (
+                <li>
+                  {servicePage ? (
+                    <a class="rp-chip" href={`${base}${servicePage.slug}/`}><Icon name={categoryIcon(project.category?.slug)} size={14} /> {project.category.label}</a>
+                  ) : (
+                    <span class="rp-chip"><Icon name={categoryIcon(project.category?.slug)} size={14} /> {project.category.label}</span>
+                  )}
+                </li>
+              )}
+              {dateLabel && (
+                <li><span class="rp-chip"><Icon name="calendar" size={14} /> {dateLabel}</span></li>
+              )}
+            </ul>
+          </header>
         </div>
 
         <aside class="rp-side">
@@ -226,6 +229,17 @@ const jsonLd = [{
             <a href={`${base}contact/`} class="rp-fiche__cta">Un projet similaire&nbsp;? Devis gratuit</a>
           </div>
         </aside>
+      </div>
+    </div>
+
+    <div class="container rp-body">
+      {slides.length > 1 && (
+        <div class="rp-carousel"><ImageCarousel images={slides.slice(1)} /></div>
+      )}
+
+      <div class="rp-content">
+        {project.summary && <p class="project-lead">{project.summary}</p>}
+        {description && <div class="article-content" set:html={description} />}
       </div>
 
       <section class="rp-local">
@@ -268,6 +282,49 @@ const jsonLd = [{
     border-bottom: 1px solid #f59e0b;
   }
 
+  /* ── Hero immersif : cover en fond plein cadre, voile forest en
+        dégradé, en-tête + fiche chantier en surimpression. ── */
+  .rp-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--forest-dark, #12321c);
+    color: #fff;
+  }
+
+  .rp-hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .rp-hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgb(9 22 13 / 0.35) 0%,
+      rgb(9 22 13 / 0.42) 45%,
+      rgb(9 22 13 / 0.82) 100%
+    );
+  }
+
+  .rp-hero__inner {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    min-height: min(76vh, 700px);
+    padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(1.75rem, 3.5vh, 2.75rem);
+  }
+
+  .rp-hero__main {
+    flex: 1;
+    min-width: 0;
+  }
+
   .breadcrumb {
     display: flex;
     flex-wrap: wrap;
@@ -277,23 +334,19 @@ const jsonLd = [{
     margin-bottom: var(--space-4);
   }
 
+  .breadcrumb a,
+  .breadcrumb-sep,
+  .breadcrumb [aria-current] {
+    color: rgb(255 255 255 / 0.78);
+  }
+
   .breadcrumb a {
-    color: var(--color-text-muted);
     text-decoration: none;
   }
 
   .breadcrumb a:hover {
+    color: #fff;
     text-decoration: underline;
-  }
-
-  .breadcrumb-sep {
-    color: var(--color-text-muted);
-  }
-
-  /* ── En-tête « signature » : eyebrow espacée, grand titre display,
-        chips méta cliquables. ── */
-  .rp-head {
-    margin-bottom: var(--space-8);
   }
 
   .rp-eyebrow {
@@ -303,7 +356,7 @@ const jsonLd = [{
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--forest);
+    color: color-mix(in srgb, var(--forest) 30%, #fff);
   }
 
   .rp-title {
@@ -313,7 +366,8 @@ const jsonLd = [{
     font-weight: 700;
     line-height: 1.08;
     letter-spacing: 0.02em;
-    color: var(--color-heading);
+    color: #fff;
+    text-shadow: 0 2px 18px rgb(9 22 13 / 0.45);
   }
 
   .rp-meta {
@@ -330,20 +384,26 @@ const jsonLd = [{
     align-items: center;
     gap: 0.4rem;
     padding: 0.5rem 1rem;
-    border: 1px solid color-mix(in srgb, var(--forest) 28%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.3);
     border-radius: 999px;
-    background: var(--forest-soft);
-    color: var(--forest-dark);
+    background: rgb(255 255 255 / 0.13);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
     font-size: 0.88rem;
     font-weight: 600;
     text-decoration: none;
   }
 
   a.rp-chip:hover {
-    background: color-mix(in srgb, var(--forest-soft) 60%, var(--forest) 12%);
+    background: rgb(255 255 255 / 0.24);
   }
 
-  /* ── Galerie : carrousel pleine largeur en format paysage. ── */
+  /* ── Corps sous le hero. ── */
+  .rp-body {
+    padding-top: var(--space-8);
+  }
+
   .rp-carousel {
     margin-bottom: var(--space-8);
   }
@@ -352,28 +412,24 @@ const jsonLd = [{
     aspect-ratio: 16 / 10;
   }
 
-  /* ── Corps : contenu + fiche chantier sticky en aside. ── */
-  .rp-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: var(--space-8);
-    align-items: start;
+  .rp-content {
     margin-bottom: var(--space-8);
   }
 
+  /* ── Fiche chantier : carte papier ancrée en bas à droite du hero. ── */
   .rp-side {
-    position: sticky;
-    top: calc(var(--space-8) + 4rem);
+    flex: 0 0 clamp(300px, 26vw, 370px);
   }
 
   .rp-fiche {
-    border: 1px solid color-mix(in srgb, var(--forest) 22%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.4);
     border-radius: var(--r-card, 18px);
     background: var(--paper);
     padding: 1.5rem 1.4rem;
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
+    box-shadow: 0 18px 50px rgb(9 22 13 / 0.45);
   }
 
   .rp-fiche__title {
@@ -525,12 +581,15 @@ const jsonLd = [{
   }
 
   @media (width <= 900px) {
-    .rp-layout {
-      grid-template-columns: 1fr;
+    .rp-hero__inner {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-end;
+      gap: 1.75rem;
     }
 
     .rp-side {
-      position: static;
+      flex: none;
     }
   }
 </style>
