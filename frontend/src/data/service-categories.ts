@@ -154,7 +154,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     icon: 'digger',
     image: isoMinipelle.src,
     group: 'Terrassement',
-    desc: 'Préparation de terrain et fondations',
+    desc: 'Préparation de terrain, nivellement, tranchées, curage de fosses, arrachage de haies.',
     catSlug: 'terrassements',
     intro: [],
     actsTitle: 'Cinq activités, une mini-pelle.',
