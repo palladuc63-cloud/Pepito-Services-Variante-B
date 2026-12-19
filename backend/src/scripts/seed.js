@@ -413,6 +413,8 @@ async function main() {
     ['terrassement-mini-pelle.act4.text', 'Activité 4 — texte', 'Remise en état des fossés et points d’eau envahis par la vase et la végétation : la mini-pelle retire les dépôts, restaure l’écoulement et redonne au fossé son rôle de drainage, sans abîmer les berges.'],
     ['terrassement-mini-pelle.act5.title', 'Activité 5 — titre', 'Arrachage de haies'],
     ['terrassement-mini-pelle.act5.text', 'Activité 5 — texte', 'Extraction complète des haies, arbustes et souches gênantes — racines comprises. Le terrain est libéré proprement, prêt pour une nouvelle plantation, une clôture ou tout autre aménagement.'],
+    ['terrassement-mini-pelle.map.title', 'Carte chantiers — titre', 'Où nous sommes intervenus'],
+    ['terrassement-mini-pelle.map.sub', 'Carte chantiers — sous-titre', 'Chaque point correspond à un chantier réalisé — cliquez pour voir la réalisation.'],
   ];
   for (const [blockKey, label, value] of terraBlocks) {
     const [found] = await db.select().from(contentBlocks).where(eq(contentBlocks.blockKey, blockKey));

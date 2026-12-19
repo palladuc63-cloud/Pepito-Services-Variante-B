@@ -7,9 +7,16 @@ export interface Props {
   pages?: CityPage[];
   height?: string;
   focusCity?: string; // mode « localisation » : un seul marqueur centré
+  /** Marqueurs prêts à l'emploi (cartes par catégorie) — court-circuite
+      l'appel à l'API city-markers. `popup` = HTML libre du popup. */
+  markers?: Marker[];
+  /** Cercle de la zone d'intervention (défaut : affiché). */
+  showZone?: boolean;
 }
 
-const { pages, height = '420px', focusCity } = Astro.props;
+interface Marker { lat: number; lng: number; city: string; url?: string | null; popup?: string }
+
+const { pages, height = '420px', focusCity, markers: markersProp, showZone = true } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
 const slugify = (s: string) =>
@@ -18,17 +25,18 @@ const slugify = (s: string) =>
 
 // Marqueurs : toutes les villes publiées géocodées — les pages encore
 // programmées apparaissent sur la carte sans lien (zone réelle d'intervention)
-interface Marker { lat: number; lng: number; city: string; url: string | null }
-let markers: Marker[] = [];
-try {
-  markers = await getCityMarkers();
-} catch {}
-if (!markers.length && pages?.length) {
-  markers = pages
-    .filter((p) => p.lat != null && p.lng != null)
-    .map((p) => ({ lat: p.lat!, lng: p.lng!, city: p.city, url: `/${p.serviceSlug}/${p.slug}/` }));
+let markers: Marker[] = markersProp?.length ? markersProp : [];
+if (!markersProp) {
+  try {
+    markers = await getCityMarkers();
+  } catch {}
+  if (!markers.length && pages?.length) {
+    markers = pages
+      .filter((p) => p.lat != null && p.lng != null)
+      .map((p) => ({ lat: p.lat!, lng: p.lng!, city: p.city, url: `/${p.serviceSlug}/${p.slug}/` }));
+  }
+  markers = markers.map((m) => ({ ...m, url: m.url ? `${base}${m.url.replace(/^\/+/, '')}` : null }));
 }
-markers = markers.map((m) => ({ ...m, url: m.url ? `${base}${m.url.replace(/^\/+/, '')}` : null }));
 
 // Mode focus : ne garder que la ville demandée (page réalisation)
 if (focusCity) {
@@ -38,7 +46,7 @@ if (focusCity) {
 
 // Zone d'intervention : cercle centré sur la ville de l'entreprise (Thiers)
 const { settings } = await getSite();
-const radiusKm = focusCity ? 0 : Number(String(settings.contact.serviceArea || '').replace(/[^\d]/g, '')) || 0;
+const radiusKm = (focusCity || !showZone) ? 0 : Number(String(settings.contact.serviceArea || '').replace(/[^\d]/g, '')) || 0;
 const home = markers.find((m) => m.city?.toLowerCase() === 'thiers') || { lat: 45.8567, lng: 3.5489 };
 const zone = radiusKm ? { lat: home.lat, lng: home.lng, radius: radiusKm * 1000 } : null;
 ---
@@ -94,10 +102,10 @@ const zone = radiusKm ? { lat: home.lat, lng: home.lng, radius: radiusKm * 1000 
       markers.forEach(function (m) {
         var ll = [m.lat, m.lng];
         bounds.push(ll);
-        var popup = m.url
+        var popup = m.popup || (m.url
           ? '<a href="' + m.url + '"><strong>' + m.city + '</strong></a>'
-          : '<strong>' + m.city + '</strong><br/><span class="city-marker-soon">Bientôt en ligne</span>';
-        L.marker(ll, { icon: m.url ? icon : iconSoon }).addTo(map).bindPopup(popup);
+          : '<strong>' + m.city + '</strong><br/><span class="city-marker-soon">Bientôt en ligne</span>');
+        L.marker(ll, { icon: (m.url || m.popup) ? icon : iconSoon }).addTo(map).bindPopup(popup);
       });
       if (zone && zone.radius) {
         // LatLng.toBounds : bounds sans avoir besoin d'une carte (Circle.getBounds exige _map)

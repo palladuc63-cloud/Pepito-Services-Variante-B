@@ -79,6 +79,12 @@ export async function getCityPages() {
   return fetchJson('/api/public/city-pages');
 }
 
+// Chantiers géocodés par ville — cartes « où nous sommes intervenus »
+// des pages catégories.
+export async function getProjectMarkers() {
+  return fetchJson('/api/public/project-markers');
+}
+
 /**
  * @param {string} service
  * @param {string} slug

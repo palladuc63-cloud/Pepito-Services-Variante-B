@@ -2,9 +2,11 @@
 import SigHero from './SigHero.astro';
 import ProjectCard from './ProjectCard.astro';
 import Icon from './Icon.astro';
+import CityMap from './CityMap.astro';
 import type { Project } from '../data/types';
 import type { ServiceCategory, HeroImage } from '../data/service-categories';
 import { getBlocksMap, blockText } from '../lib/blocks.js';
+import { getProjectMarkers } from '../lib/api.js';
 
 interface Props {
   cat: ServiceCategory;
@@ -26,6 +28,37 @@ const acts = cat.activities?.map((a, i) => ({
   title: blockText(blk, `${cat.slug}.act${i + 1}.title`, a.title),
   text: blockText(blk, `${cat.slug}.act${i + 1}.text`, a.text),
 }));
+
+// Carte des chantiers de la catégorie : un marqueur par ville, le popup
+// liste les réalisations (endpoint public, sans section si indisponible).
+const escMap = (s: string) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
+interface ProjMarker { city: string; lat: number; lng: number; catSlug: string | null; tags: string[]; project: string; title: string }
+let mapMarkers: { lat: number; lng: number; city: string; popup: string }[] = [];
+try {
+  const all: ProjMarker[] = await getProjectMarkers();
+  const mine = all.filter(
+    (m) => m.catSlug === cat.catSlug && (!cat.tag || m.tags?.includes(cat.tag))
+  );
+  const byCity = new Map<string, { lat: number; lng: number; city: string; items: ProjMarker[] }>();
+  for (const m of mine) {
+    const key = m.city.trim().toLowerCase();
+    if (!byCity.has(key)) byCity.set(key, { lat: m.lat, lng: m.lng, city: m.city, items: [] });
+    byCity.get(key)!.items.push(m);
+  }
+  mapMarkers = [...byCity.values()].map((c) => ({
+    lat: c.lat,
+    lng: c.lng,
+    city: c.city,
+    popup:
+      `<strong>${escMap(c.city)}</strong>` +
+      c.items
+        .map((m) => `<br/><a href="${base}realisations/${m.project}/">${escMap(m.title)}</a>`)
+        .join(''),
+  }));
+} catch {}
+const mapTitle = blockText(blk, `${cat.slug}.map.title`, 'Où nous sommes intervenus');
+const mapSub = blockText(blk, `${cat.slug}.map.sub`, 'Chaque point correspond à un chantier réalisé — cliquez pour voir la réalisation.');
 ---
 
 <div class="signature-home">
@@ -111,6 +144,20 @@ const acts = cat.activities?.map((a, i) => ({
       </div>
     </div>
   </section>
+
+  {
+    mapMarkers.length ? (
+      <section class="sig-map">
+        <div class="container">
+          <h2 class="sig-title" set:html={mapTitle} />
+          {mapSub ? <p class="sig-acts__lead" set:html={mapSub} /> : null}
+          <div class="sig-map__wrap">
+            <CityMap markers={mapMarkers} showZone={false} height="420px" />
+          </div>
+        </div>
+      </section>
+    ) : null
+  }
 </div>
 
 <style>
@@ -364,6 +411,15 @@ const acts = cat.activities?.map((a, i) => ({
   .sig-cat__cta {
     margin-top: 2rem;
     text-align: center;
+  }
+
+  /* Carte des chantiers de la catégorie, en bas de page. */
+  .sig-map {
+    padding-block: 0 clamp(3rem, 6vw, 5rem);
+  }
+
+  .sig-map__wrap {
+    margin-top: 2.5rem;
   }
 </style>
 

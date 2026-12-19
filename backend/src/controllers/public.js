@@ -8,6 +8,7 @@ import { notify } from '../utils/notify.js';
 import { sendMail } from '../utils/mailer.js';
 import { upsertProspect } from '../utils/prospects.js';
 import { isAdminRequest } from '../utils/auth.js';
+import { slugify } from '../utils/slug.js';
 
 async function getSettingsMap() {
   const rows = await db.select().from(settings);
@@ -192,6 +193,41 @@ export async function listCityMarkers(_req, res) {
     res.json([...byCity.values()]);
   } catch (err) {
     console.error('GET /public/city-markers:', err.message);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+}
+
+// GET /api/public/project-markers — chantiers publiés portant une ville,
+// croisés avec les coordonnées des pages villes (géocodage citygen).
+// Sert les cartes « où nous sommes intervenus » des pages catégories.
+export async function listProjectMarkers(_req, res) {
+  try {
+    const rows = await db
+      .select({
+        slug: projects.slug,
+        title: projects.title,
+        city: projects.city,
+        catSlug: categories.slug,
+        tags: projects.tags,
+      })
+      .from(projects)
+      .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .where(and(eq(projects.published, true), live(projects.publishedAt), isNotNull(projects.city)));
+    const geo = await db
+      .select({ slug: cityPages.slug, lat: cityPages.lat, lng: cityPages.lng })
+      .from(cityPages)
+      .where(and(isNotNull(cityPages.lat), isNotNull(cityPages.lng)));
+    const geoBySlug = new Map(geo.map((g) => [g.slug, g]));
+    const out = [];
+    for (const r of rows) {
+      const city = String(r.city ?? '').trim();
+      const g = geoBySlug.get(slugify(city));
+      if (!city || !g) continue;
+      out.push({ city, lat: g.lat, lng: g.lng, catSlug: r.catSlug, tags: r.tags ?? [], project: r.slug, title: r.title });
+    }
+    res.json(out);
+  } catch (err) {
+    console.error('GET /public/project-markers:', err.message);
     res.status(500).json({ error: 'Erreur serveur' });
   }
 }
