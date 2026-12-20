@@ -10,7 +10,7 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.7",
+    "@astrojs/node": "~11.1.15",
     "@astrojs/sitemap": "^3.6.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "7.4.1",
