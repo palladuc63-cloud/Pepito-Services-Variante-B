@@ -24,5 +24,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
       // API indisponible → on laisse passer, la page rendra 404 normalement
     }
   }
-  return next();
+  const res = await next();
+  // Staging sous /test/ : marquage noindex tant que PUBLIC_NOINDEX ≠ 0
+  // (Caddy pose le même en-tête — doublon sans effet, couvre l'accès direct).
+  if (process.env.PUBLIC_NOINDEX !== '0') {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  return res;
 });

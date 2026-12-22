@@ -20,6 +20,9 @@ export interface Props {
 }
 
 const { title, description, image, canonicalPath, noIndex, seoMeta, jsonLd } = Astro.props;
+// Staging : le site vit sous /test/ tant que le contenu n'est pas validé.
+// PUBLIC_NOINDEX=0 à la bascule en racine (voir migration-plan.md).
+const stagingNoindex = process.env.PUBLIC_NOINDEX !== '0';
 const { settings } = await getSite();
 const umamiSrc = process.env.UMAMI_SCRIPT_URL || import.meta.env.UMAMI_SCRIPT_URL;
 const umamiId = process.env.UMAMI_WEBSITE_ID || import.meta.env.UMAMI_WEBSITE_ID;
@@ -45,7 +48,7 @@ const umamiHost = umamiSrc ? umamiSrc.replace(/\/[^/]*$/, '') : '';
       description={description}
       image={image}
       canonicalPath={canonicalPath}
-      noIndex={noIndex}
+      noIndex={noIndex || stagingNoindex}
       seoMeta={seoMeta}
       jsonLd={jsonLd}
     />

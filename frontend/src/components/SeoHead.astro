@@ -43,7 +43,7 @@ const canonicalUrl = canonicalPath
 <title>{siteTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
-{noIndex && <meta name="robots" content="noindex" />}
+{noIndex && <meta name="robots" content="noindex, nofollow" />}
 
 <meta property="og:site_name" content={settings.name} />
 <meta property="og:title" content={siteTitle} />
