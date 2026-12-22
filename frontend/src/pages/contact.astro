@@ -2,19 +2,31 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import Section from '../components/Section.astro';
 import ContactForm from '../components/ContactForm.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import Icon from '../components/Icon.astro';
 import { getSite } from '../lib/site.js';
+import { breadcrumbJsonLd } from '../lib/seo.js';
 import contactIcon from '../assets/contact-icon-transparent.webp';
 
 const { settings } = await getSite();
+const crumbs = [
+  { name: 'Accueil', path: '/' },
+  { name: 'Contact', path: '/contact/' },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  ...breadcrumbJsonLd(crumbs, settings),
+}];
 ---
 
 <MainLayout
   title="Contact"
   description="Contactez Pépito Services pour une demande de chiffrage personnalisée."
   canonicalPath="/contact"
+  jsonLd={jsonLd}
 >
   <Section>
+    <Breadcrumb items={crumbs} />
     <div class="page-header">
       <div class="sig-hero__head">
         <img class="sig-hero__cat" src={contactIcon.src} alt="" aria-hidden="true" />

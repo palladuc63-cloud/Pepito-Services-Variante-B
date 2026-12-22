@@ -5,17 +5,35 @@ import {
   SERVICE_CATEGORIES,
   catProjects,
   heroImagesFor,
+  serviceFaq,
 } from '../data/service-categories';
 import { getProjects } from '../lib/api.js';
+import { getSite } from '../lib/site.js';
+import { serviceJsonLd, serviceTitle, serviceDesc, breadcrumbJsonLd, faqJsonLd } from '../lib/seo.js';
 
 const cat = SERVICE_CATEGORIES.find((c) => c.slug === 'portails-portillons')!;
-const projects = await getProjects();
+const [projects, { settings }] = await Promise.all([getProjects(), getSite()]);
+
+const crumbs = [
+  { name: 'Accueil', path: '/' },
+  { name: 'Nos services', path: '/services/' },
+  { name: cat.title, path: `/${cat.slug}/` },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@graph': [
+    serviceJsonLd(cat, settings),
+    breadcrumbJsonLd(crumbs, settings),
+    faqJsonLd(serviceFaq(cat).map((f) => ({ q: f.q, a: `${f.a} (TODO-CLIENT : à valider)` }))),
+  ],
+}];
 ---
 
 <MainLayout
-  title={cat.label}
-  description={cat.subtitle}
+  title={serviceTitle(cat, settings)}
+  description={serviceDesc(cat, settings)}
   canonicalPath={`/${cat.slug}/`}
+  jsonLd={jsonLd}
 >
   <SigServicePage
     cat={cat}

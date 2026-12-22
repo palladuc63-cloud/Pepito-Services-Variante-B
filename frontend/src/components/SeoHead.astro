@@ -8,6 +8,7 @@ export interface Props {
   description?: string;
   image?: string;
   canonicalPath?: string;
+  ogType?: string;
   noIndex?: boolean;
   /** Override issu de seo_meta — prioritaire sur title/description/image. */
   seoMeta?: SeoMeta | null;
@@ -21,6 +22,7 @@ const {
   description: rawDescription,
   image: rawImage,
   canonicalPath,
+  ogType = 'website',
   noIndex = false,
   seoMeta,
   jsonLd,
@@ -50,7 +52,7 @@ const canonicalUrl = canonicalPath
 <meta property="og:title" content={siteTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
-<meta property="og:type" content="website" />
+<meta property="og:type" content={ogType} />
 {image && <meta property="og:image" content={image} />}
 
 <meta name="twitter:card" content="summary_large_image" />

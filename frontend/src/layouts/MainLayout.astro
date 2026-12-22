@@ -7,23 +7,33 @@ import Footer from '../components/Footer.astro';
 import ArrowDivider from '../components/ArrowDivider.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { getSite } from '../lib/site.js';
-import type { SeoMeta } from '../data/types';
+import { getCityPages } from '../lib/api.js';
+import { withBusiness } from '../lib/seo.js';
+import type { SeoMeta, CityPage } from '../data/types';
 
 export interface Props {
   title?: string;
   description?: string;
   image?: string;
   canonicalPath?: string;
+  ogType?: string;
   noIndex?: boolean;
   seoMeta?: SeoMeta | null;
   jsonLd?: object[];
 }
 
-const { title, description, image, canonicalPath, noIndex, seoMeta, jsonLd } = Astro.props;
+const { title, description, image, canonicalPath, ogType, noIndex, seoMeta, jsonLd } = Astro.props;
 // Staging : le site vit sous /test/ tant que le contenu n'est pas validé.
 // PUBLIC_NOINDEX=0 à la bascule en racine (voir migration-plan.md).
 const stagingNoindex = process.env.PUBLIC_NOINDEX !== '0';
 const { settings } = await getSite();
+// Communes publiées → areaServed de l'entité #business (config BO).
+// En cas d'indisponibilité de l'API on dégrade : pas d'areaServed.
+let cityPages: CityPage[] = [];
+try {
+  cityPages = await getCityPages();
+} catch {}
+const mergedJsonLd = withBusiness(jsonLd, settings, cityPages);
 const umamiSrc = process.env.UMAMI_SCRIPT_URL || import.meta.env.UMAMI_SCRIPT_URL;
 const umamiId = process.env.UMAMI_WEBSITE_ID || import.meta.env.UMAMI_WEBSITE_ID;
 const umamiHost = umamiSrc ? umamiSrc.replace(/\/[^/]*$/, '') : '';
@@ -48,9 +58,10 @@ const umamiHost = umamiSrc ? umamiSrc.replace(/\/[^/]*$/, '') : '';
       description={description}
       image={image}
       canonicalPath={canonicalPath}
+      ogType={ogType}
       noIndex={noIndex || stagingNoindex}
       seoMeta={seoMeta}
-      jsonLd={jsonLd}
+      jsonLd={mergedJsonLd}
     />
     <script
       is:inline

@@ -3,23 +3,36 @@ import MainLayout from '../layouts/MainLayout.astro';
 import Section from '../components/Section.astro';
 import ProjectFilter from '../components/ProjectFilter.astro';
 import CityMap from '../components/CityMap.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { breadcrumbJsonLd } from '../lib/seo.js';
 import { getSite } from '../lib/site.js';
 import { getProjects, getCityPages } from '../lib/api.js';
 import type { CityPage } from '../data/types';
 
-const { categories } = await getSite();
+const { categories, settings } = await getSite();
 const preview = Astro.url.searchParams.get('preview') === '1';
 const headers = preview ? { cookie: Astro.request.headers.get('cookie') ?? '' } : undefined;
 const [projects, cityPagesRaw] = await Promise.all([getProjects({ preview, headers }), getCityPages()]);
 const cityPages = cityPagesRaw as CityPage[];
+
+const crumbs = [
+  { name: 'Accueil', path: '/' },
+  { name: 'Réalisations', path: '/realisations/' },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  ...breadcrumbJsonLd(crumbs, settings),
+}];
 ---
 
 <MainLayout
   title="Réalisations"
   description="Découvrez les réalisations de Pépito Services : clôtures, palissades, portails, portillons et petits terrassements."
   canonicalPath="/realisations"
+  jsonLd={jsonLd}
 >
   <Section>
+    <Breadcrumb items={crumbs} />
     <div class="page-header">
       <h1 class="section-title">Nos réalisations</h1>
       <p class="section-subtitle">

@@ -1,9 +1,12 @@
 ---
 import SigHero from './SigHero.astro';
 import ProjectCard from './ProjectCard.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import FaqSection from './FaqSection.astro';
 import Icon from './Icon.astro';
 import CityMap from './CityMap.astro';
 import type { Project } from '../data/types';
+import { serviceFaq } from '../data/service-categories';
 import type { ServiceCategory, HeroImage } from '../data/service-categories';
 import { getBlocksMap, blockText } from '../lib/blocks.js';
 import { getProjectMarkers } from '../lib/api.js';
@@ -59,9 +62,18 @@ try {
 } catch {}
 const mapTitle = blockText(blk, `${cat.slug}.map.title`, 'Où nous sommes intervenus');
 const mapSub = blockText(blk, `${cat.slug}.map.sub`, 'Chaque point correspond à un chantier réalisé — cliquez pour voir la réalisation.');
+
+const crumbs = [
+  { name: 'Accueil', path: '/' },
+  { name: 'Nos services', path: '/services/' },
+  { name: cat.title, path: `/${cat.slug}/` },
+];
 ---
 
 <div class="signature-home">
+  <div class="container sig-breadcrumb">
+    <Breadcrumb items={crumbs} />
+  </div>
   <SigHero
     images={heroImages}
     title={cat.title}
@@ -158,9 +170,21 @@ const mapSub = blockText(blk, `${cat.slug}.map.sub`, 'Chaque point correspond à
       </section>
     ) : null
   }
+
+  <section class="container">
+    <FaqSection title={`Questions fréquentes — ${cat.title}`} items={serviceFaq(cat)} flag="TODO-CLIENT : à valider" />
+  </section>
 </div>
 
 <style>
+  .sig-breadcrumb {
+    padding-top: var(--space-4);
+  }
+
+  .sig-breadcrumb :global(.breadcrumb) {
+    margin-bottom: 0;
+  }
+
   .sig-cat {
     padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
   }

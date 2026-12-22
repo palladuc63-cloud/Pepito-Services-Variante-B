@@ -148,5 +148,6 @@ export interface Article {
   published: boolean;
   publishedAt: string | null;
   createdAt: string;
+  updatedAt?: string;
   seoMeta?: SeoMeta | null;
 }

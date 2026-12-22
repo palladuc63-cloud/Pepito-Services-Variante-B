@@ -2,7 +2,10 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ImageCarousel from '../../components/ImageCarousel.astro';
 import CityMap from '../../components/CityMap.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FaqSection from '../../components/FaqSection.astro';
 import Icon from '../../components/Icon.astro';
+import { businessJsonLd } from '../../lib/seo.js';
 import { getCityPage, getCityPages, getProjects } from '../../lib/api.js';
 import { getSite } from '../../lib/site.js';
 import type { CityPage, Project } from '../../data/types';
@@ -73,24 +76,19 @@ const svc = (services as { slug: string; title: string }[]).find((s) => s.slug =
   ?? { slug: page.serviceSlug, title: page.title.split(' à ')[0] };
 const siteUrl = settings.siteUrl.replace(/\/$/, '');
 const pageUrl = `${siteUrl}/${page.serviceSlug}/${page.slug}/`;
-const serviceUrl = `${siteUrl}/#services`;
+const crumbItems = [
+  { name: 'Accueil', path: '/' },
+  { name: 'Nos services', path: '/services/' },
+  { name: page.city, path: `/${page.serviceSlug}/${page.slug}/` },
+];
 const jsonLd = [{
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'HomeAndConstructionBusiness',
-      '@id': `${siteUrl}/#business`,
-      name: settings.name,
-      url: siteUrl,
-      image: `${siteUrl}/pepito-logo.svg`,
-      ...(settings.contact.phone && { telephone: settings.contact.phone }),
-      ...(settings.contact.email && { email: settings.contact.email }),
-      ...(settings.contact.address && {
-        address: { '@type': 'PostalAddress', streetAddress: settings.contact.address, addressCountry: 'FR' },
-      }),
-      ...(settings.contact.serviceArea && { areaServed: settings.contact.serviceArea }),
-      ...(settings.sameAs?.length && { sameAs: settings.sameAs }),
-    },
+    (() => {
+      const biz = businessJsonLd(settings, allCityPages as CityPage[]);
+      delete (biz as Record<string, unknown>)['@context'];
+      return biz;
+    })(),
     {
       '@type': 'Service',
       name: page.title,
@@ -108,11 +106,12 @@ const jsonLd = [{
     },
     {
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${siteUrl}/` },
-        { '@type': 'ListItem', position: 2, name: svc?.title ?? 'Nos services', item: serviceUrl },
-        { '@type': 'ListItem', position: 3, name: page.city, item: pageUrl },
-      ],
+      itemListElement: crumbItems.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: item.name,
+        item: `${siteUrl}${item.path}`,
+      })),
     },
   ],
 }];
@@ -161,13 +160,7 @@ jsonLd[0]['@graph'].push({
   )}
   <article class="section city-page">
     <div class:list={['container article-container', { 'with-carousel': slides.length > 0 }]}>
-      <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <a href={base}>Accueil</a>
-        <span class="breadcrumb-sep" aria-hidden="true">›</span>
-        <a href={`${base}#services`}>{svc?.title ?? 'Nos services'}</a>
-        <span class="breadcrumb-sep" aria-hidden="true">›</span>
-        <span aria-current="page">{page.city}</span>
-      </nav>
+      <Breadcrumb items={crumbItems} />
       <header class="page-header">
         <h1 class="section-title">{page.title}</h1>
       </header>
@@ -178,15 +171,7 @@ jsonLd[0]['@graph'].push({
         <div class="article-content" set:html={page.content ?? ''} />
       </div>
 
-      <section class="faq">
-        <h2 class="section-title">Questions fréquentes à {page.city}</h2>
-        {faq.map((item) => (
-          <details class="faq-item">
-            <summary>{item.q}</summary>
-            <p>{item.a}</p>
-          </details>
-        ))}
-      </section>
+      <FaqSection title={`Questions fréquentes à ${page.city}`} items={faq} />
 
       {localProjects.length > 0 && (
         <section class="local-reals">
@@ -245,28 +230,6 @@ jsonLd[0]['@graph'].push({
 
   .article-container.with-carousel {
     max-width: var(--max-width);
-  }
-
-  .breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--text-sm, 0.9rem);
-    margin-bottom: var(--space-4);
-  }
-
-  .breadcrumb a {
-    color: var(--color-text-muted);
-    text-decoration: none;
-  }
-
-  .breadcrumb a:hover {
-    text-decoration: underline;
-  }
-
-  .breadcrumb-sep {
-    color: var(--color-text-muted);
   }
 
   .page-header {
@@ -331,33 +294,6 @@ jsonLd[0]['@graph'].push({
   .mesh-card-body small {
     display: block;
     color: var(--color-text-muted);
-  }
-
-  .faq {
-    margin-bottom: var(--space-10);
-  }
-
-  .faq .section-title {
-    font-size: var(--text-xl, 1.4rem);
-    margin-bottom: var(--space-4);
-  }
-
-  .faq-item {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md, 8px);
-    padding: var(--space-3) var(--space-4);
-    margin-bottom: var(--space-3);
-  }
-
-  .faq-item summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  .faq-item p {
-    margin-top: var(--space-3);
-    color: var(--color-text-muted);
-    line-height: var(--leading-relaxed);
   }
 
   .zone-section {

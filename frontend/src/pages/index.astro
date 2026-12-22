@@ -14,12 +14,13 @@ import { getBlocksMap, blockText } from '../lib/blocks.js';
 import { ICONS } from '../lib/icons';
 import GateScene from '../components/GateScene.astro';
 import { getSite } from '../lib/site.js';
-import { getProjects } from '../lib/api.js';
+import { getProjects, getCityPages } from '../lib/api.js';
+import { businessJsonLd } from '../lib/seo.js';
 import CityMap from '../components/CityMap.astro';
 import type { Project, Service } from '../data/types';
 
 const { settings, services, slides } = await getSite();
-const projects = await getProjects();
+const [projects, cityPages] = await Promise.all([getProjects(), getCityPages()]);
 const previewProjects = projects.slice(0, 3);
 const carouselProjects = projects.slice(0, 9);
 const base = import.meta.env.BASE_URL;
@@ -49,37 +50,10 @@ const sig = {
 };
 
 // Entité locale canonique (@id #business, référencée par les pages villes
-// et réalisations). sameAs relie la fiche Google et les réseaux au site —
-// Google s'en sert pour associer l'entité web à la fiche Business Profile.
-const siteUrl = settings.siteUrl.replace(/\/$/, '');
-const jsonLd = [{
-  '@context': 'https://schema.org',
-  '@type': 'HomeAndConstructionBusiness',
-  '@id': `${siteUrl}/#business`,
-  name: settings.name,
-  url: siteUrl,
-  image: `${siteUrl}/pepito-logo.svg`,
-  ...(settings.contact.phone && { telephone: settings.contact.phone }),
-  ...(settings.contact.email && { email: settings.contact.email }),
-  ...(settings.contact.address && {
-    address: { '@type': 'PostalAddress', streetAddress: settings.contact.address, addressCountry: 'FR' },
-  }),
-  geo: { '@type': 'GeoCoordinates', latitude: 45.8567, longitude: 3.5489 },
-  ...(settings.contact.serviceArea && {
-    areaServed: {
-      '@type': 'GeoCircle',
-      geoMidpoint: { '@type': 'GeoCoordinates', latitude: 45.8567, longitude: 3.5489 },
-      geoRadius: '50000',
-    },
-  }),
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    opens: '08:00',
-    closes: '17:00',
-  },
-  ...(settings.sameAs?.length && { sameAs: settings.sameAs }),
-}];
+// et réalisations). areaServed = communes publiées (city_pages, BO).
+// sameAs relie la fiche Google et les réseaux au site — Google s'en sert
+// pour associer l'entité web à la fiche Business Profile.
+const jsonLd = [businessJsonLd(settings, cityPages)];
 ---
 
 <MainLayout

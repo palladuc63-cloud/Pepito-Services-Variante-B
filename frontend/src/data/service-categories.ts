@@ -197,6 +197,52 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   },
 ];
 
+// ── FAQ des pages services ───────────────────────────────────────────
+// Réponses PROVISOIRES — TODO-CLIENT: à valider avant la bascule en
+// racine (cf. migration-plan.md). Texte générique basé sur des faits
+// déjà publics (devis gratuit + visite technique, secteur Thiers/63).
+export const servicesFaq: { q: string; a: string }[] = [
+  {
+    q: 'Combien coûte une clôture rigide en panneaux soudés ?',
+    a: 'Le prix dépend des linéaires, de la hauteur, du terrain (pente, accès) et des finitions choisies (sous-bassement béton, occultant, coloris). Chaque projet est chiffré sur devis après une visite technique gratuite sur place.',
+  },
+  {
+    q: 'Quels sont vos délais pour la pose d’une clôture ?',
+    a: 'Ils varient selon l’ampleur du chantier et la planification en cours. Un calendrier précis est communiqué avec votre devis, et la pose est réalisée par nos propres équipes.',
+  },
+  {
+    q: 'Un portail aluminium demande-t-il de l’entretien ?',
+    a: 'L’aluminium ne rouille pas : un nettoyage à l’eau savonneuse une à deux fois par an et une vérification occasionnelle de la quincaillerie suffisent.',
+  },
+  {
+    q: 'Quelle différence entre un grillage souple et une clôture rigide ?',
+    a: 'Le grillage souple (simple torsion) est la solution économique, tendue entre poteaux — idéale pour les grands terrains ou en pente. La clôture rigide en panneaux soudés offre plus de robustesse, un alignement net durable et aucun entretien, pour un coût supérieur.',
+  },
+  {
+    q: 'Le devis est-il payant ?',
+    a: 'Non — le devis est gratuit et sans engagement. Il est précédé d’une visite technique sur site pour les relevés et le conseil sur les matériaux.',
+  },
+];
+
+// FAQ générique d'une page catégorie — même gabarit pour toutes
+// (TODO-CLIENT: à valider). Personnalisable par entrée si besoin.
+export function serviceFaq(cat: ServiceCategory): { q: string; a: string }[] {
+  return [
+    {
+      q: `Quel est le prix d'un chantier de type « ${cat.title} » ?`,
+      a: 'Le tarif dépend des dimensions, du terrain et des finitions. Chaque projet est chiffré sur devis gratuit, après une visite technique sur place.',
+    },
+    {
+      q: 'Sous quel délai pouvez-vous intervenir ?',
+      a: 'Les délais dépendent de la planification en cours et de l’ampleur du chantier ; un calendrier précis est communiqué avec le devis.',
+    },
+    {
+      q: 'Dans quel secteur intervenez-vous ?',
+      a: 'Nous sommes basés à Thiers (Puy-de-Dôme) et intervenons dans tout le secteur — les communes couvertes sont listées sur la page Zones d’intervention.',
+    },
+  ];
+}
+
 // Réalisations de la sous-catégorie (catégorie API + tag éventuel).
 export function catProjects(cat: ServiceCategory, projects: Project[]): Project[] {
   return projects.filter(

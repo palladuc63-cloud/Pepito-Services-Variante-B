@@ -3,6 +3,8 @@ import MainLayout from '../layouts/MainLayout.astro';
 import Section from '../components/Section.astro';
 import Icon from '../components/Icon.astro';
 import CityMap from '../components/CityMap.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { breadcrumbJsonLd } from '../lib/seo.js';
 import { getSite } from '../lib/site.js';
 import { getCityPages } from '../lib/api.js';
 import type { CityPage, Service } from '../data/types';
@@ -24,6 +26,16 @@ const jsonLd = [
     url: `${siteUrl}/a-propos/`,
     description: `Présentation de ${settings.name}, artisan en clôtures, portails et petits terrassements — ${area}.`,
     about: { '@id': `${siteUrl}/#business` },
+  },
+  {
+    '@context': 'https://schema.org',
+    ...breadcrumbJsonLd(
+      [
+        { name: 'Accueil', path: '/' },
+        { name: 'À propos', path: '/a-propos/' },
+      ],
+      settings,
+    ),
   },
   {
     '@context': 'https://schema.org',
@@ -58,6 +70,10 @@ const points = [
   jsonLd={jsonLd}
 >
   <Section>
+    <Breadcrumb items={[
+      { name: 'Accueil', path: '/' },
+      { name: 'À propos', path: '/a-propos/' },
+    ]} />
     <div class="page-header">
       <h1 class="section-title">À propos de Pépito Services</h1>
       <p class="section-subtitle">

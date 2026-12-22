@@ -1,0 +1,65 @@
+---
+// Section FAQ visible — paire avec faqJsonLd() (lib/seo.js) pour le
+// JSON-LD FAQPage. `flag` affiche un marqueur discret après chaque
+// réponse (ex. « TODO-CLIENT : à valider » pour les réponses provisoires).
+export interface Props {
+  title: string;
+  items: { q: string; a: string }[];
+  flag?: string;
+}
+
+const { title, items, flag } = Astro.props;
+---
+
+<section class="faq">
+  <h2 class="section-title">{title}</h2>
+  {
+    items.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>
+          {item.a}
+          {flag && <em class="faq-flag">{flag}</em>}
+        </p>
+      </details>
+    ))
+  }
+</section>
+
+<style>
+  .faq {
+    margin-bottom: var(--space-10);
+  }
+
+  .faq .section-title {
+    font-size: var(--text-xl, 1.4rem);
+    margin-bottom: var(--space-4);
+  }
+
+  .faq-item {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md, 8px);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .faq-item p {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    line-height: var(--leading-relaxed);
+  }
+
+  .faq-flag {
+    display: inline-block;
+    margin-left: 0.35rem;
+    font-style: normal;
+    font-size: 0.8em;
+    color: var(--color-text-muted);
+    opacity: 0.75;
+  }
+</style>

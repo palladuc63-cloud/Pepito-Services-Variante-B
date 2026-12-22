@@ -5,9 +5,11 @@ import Icon from '../components/Icon.astro';
 import { categoryIcon } from '../lib/icons';
 import { getCityPages, getCityMarkers } from '../lib/api.js';
 import { getSite } from '../lib/site.js';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { breadcrumbJsonLd } from '../lib/seo.js';
 import type { CityPage } from '../data/types';
 
-const [cityPages, { services }, cityMarkers] = await Promise.all([
+const [cityPages, { services, settings }, cityMarkers] = await Promise.all([
   getCityPages(),
   getSite(),
   getCityMarkers().catch(() => []),
@@ -25,15 +27,26 @@ for (const c of cityPages as CityPage[]) {
   g.pages.push(c);
   byService.set(c.serviceSlug, g);
 }
+
+const crumbs = [
+  { name: 'Accueil', path: '/' },
+  { name: "Zones d'intervention", path: '/zones/' },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  ...breadcrumbJsonLd(crumbs, settings),
+}];
 ---
 
 <MainLayout
   title="Nos zones d'intervention"
   description="Pépito Services intervient dans la Loire et la région Auvergne-Rhône-Alpes : clôtures, portails, terrassement et travaux extérieurs près de chez vous."
   canonicalPath="/zones/"
+  jsonLd={jsonLd}
 >
   <article class="section">
     <div class="container article-container">
+      <Breadcrumb items={crumbs} />
       <header class="page-header">
         <h1 class="section-title">Nos zones d'intervention</h1>
         <p class="zones-intro">

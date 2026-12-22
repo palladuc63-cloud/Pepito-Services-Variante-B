@@ -1,0 +1,54 @@
+---
+// Fil d'Ariane visible — `items` = [{ name, path }] où path est relatif
+// à la racine du site (sans le préfixe /test/, ajouté ici via BASE_URL).
+// Le dernier item est la page courante (aria-current, non cliquable).
+export interface Props {
+  items: { name: string; path: string }[];
+}
+
+const { items } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+  {
+    items.map((item, i) => (
+      <>
+        {i > 0 && (
+          <span class="breadcrumb-sep" aria-hidden="true">
+            ›
+          </span>
+        )}
+        {i === items.length - 1 ? (
+          <span aria-current="page">{item.name}</span>
+        ) : (
+          <a href={`${base}${item.path.replace(/^\/+/, '')}`}>{item.name}</a>
+        )}
+      </>
+    ))
+  }
+</nav>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm, 0.9rem);
+    margin-bottom: var(--space-4);
+  }
+
+  .breadcrumb a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .breadcrumb-sep {
+    color: var(--color-text-muted);
+  }
+</style>

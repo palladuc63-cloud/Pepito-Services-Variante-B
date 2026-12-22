@@ -2,23 +2,45 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import Icon from '../components/Icon.astro';
 import SigHero from '../components/SigHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import FaqSection from '../components/FaqSection.astro';
 import { sigHeroImgs } from '../data/signature';
-import { SERVICE_CATEGORIES } from '../data/service-categories';
+import { SERVICE_CATEGORIES, servicesFaq } from '../data/service-categories';
 import { getSite } from '../lib/site.js';
 import { getProjects } from '../lib/api.js';
+import { breadcrumbJsonLd, faqJsonLd } from '../lib/seo.js';
 
 const { settings } = await getSite();
 const projects = await getProjects();
 const images = sigHeroImgs(projects);
 const base = import.meta.env.BASE_URL;
+
+// Réponses provisoires — le marqueur est reporté dans le JSON-LD pour
+// rester identique au contenu visible (supprimé à la validation client).
+const FAQ_FLAG = 'TODO-CLIENT : à valider';
+const crumbs = [
+  { name: 'Accueil', path: '/' },
+  { name: 'Nos services', path: '/services/' },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumbJsonLd(crumbs, settings),
+    faqJsonLd(servicesFaq.map((f) => ({ q: f.q, a: `${f.a} (${FAQ_FLAG})` }))),
+  ],
+}];
 ---
 
 <MainLayout
   title="Nos services"
   description="Clôtures souples et rigides, clôtures alu & palissades, portails & portillons, motorisation et terrassement mini-pelle : les prestations de Pépito Services."
   canonicalPath="/services/"
+  jsonLd={jsonLd}
 >
   <div class="signature-home">
+    <div class="container sig-breadcrumb">
+      <Breadcrumb items={crumbs} />
+    </div>
     <SigHero
       images={images}
       title="Nos services"
@@ -46,6 +68,10 @@ const base = import.meta.env.BASE_URL;
       </ul>
     </section>
 
+    <section class="container">
+      <FaqSection title="Questions fréquentes" items={servicesFaq} flag={FAQ_FLAG} />
+    </section>
+
     <section class="container" style="padding-block: 2.5rem 4rem; text-align: center;">
       <a href={`${base}contact/`} class="sig-btn sig-btn--primary"><span>Demander un devis</span><Icon name="move-right" size={16} class="cta-arrow" /></a>
     </section>
@@ -53,6 +79,14 @@ const base = import.meta.env.BASE_URL;
 </MainLayout>
 
 <style>
+  .sig-breadcrumb {
+    padding-top: var(--space-4);
+  }
+
+  .sig-breadcrumb :global(.breadcrumb) {
+    margin-bottom: 0;
+  }
+
   .services-overview {
     padding-block: clamp(1rem, 3vw, 2.5rem);
   }
