@@ -36,7 +36,7 @@ const gallery = project.images?.length
     {gallery.map((url, i) => (
       <img
         src={url}
-        alt={i === 0 ? `Aperçu de la réalisation ${project.title}` : ''}
+        alt={`${project.title}${project.city ? ` — chantier à ${project.city}` : ''}${i > 0 ? ` (vue ${i + 1})` : ''}`}
         loading="lazy"
         transition:name={i === 0 ? `project-cover-${project.slug}` : undefined}
         class:list={[i === 0 && 'is-active']}
