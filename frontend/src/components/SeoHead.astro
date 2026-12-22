@@ -28,7 +28,8 @@ const {
 
 const title = seoMeta?.metaTitle ?? rawTitle;
 const description = seoMeta?.metaDesc ?? rawDescription ?? settings.description;
-const image = seoMeta?.ogImage ?? rawImage;
+// og:image par défaut du site (1200×630) si la page n'en fournit pas.
+const image = seoMeta?.ogImage ?? rawImage ?? `${settings.siteUrl}og-default.jpg`;
 
 const base = import.meta.env.BASE_URL;
 const siteTitle = title ? `${title} — ${settings.name}` : settings.name;
