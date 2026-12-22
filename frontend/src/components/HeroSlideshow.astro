@@ -70,7 +70,11 @@ const slides = managed.length
           data-content
           aria-hidden={index !== 0}
         >
-          <h1 class="hero-title">{slide.title || settings.name}</h1>
+          {index === 0 ? (
+            <h1 class="hero-title">{slide.title || settings.name}</h1>
+          ) : (
+            <div class="hero-title">{slide.title || settings.name}</div>
+          )}
           <p class="hero-baseline">{slide.subtitle || settings.baseline}</p>
           <p class="hero-description">{settings.description}</p>
           <div class="hero-actions">
