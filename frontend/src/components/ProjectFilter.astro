@@ -255,6 +255,12 @@ isoByCat['clotures'] =
     border-bottom-color: var(--color-primary);
   }
 
+  /* L'attribut hidden ne suffit pas : display:inline-flex ci-dessous
+     * écraserait le display:none du navigateur. */
+  .filter-chip[hidden] {
+    display: none;
+  }
+
   .filter-chip {
     display: inline-flex;
     align-items: center;
