@@ -3,6 +3,7 @@ import MainLayout from '../layouts/MainLayout.astro';
 import Icon from '../components/Icon.astro';
 import SigHero from '../components/SigHero.astro';
 import { sigHeroImgs } from '../data/signature';
+import { SERVICE_CATEGORIES } from '../data/service-categories';
 import { getSite } from '../lib/site.js';
 import { getProjects } from '../lib/api.js';
 
@@ -13,15 +14,122 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <MainLayout
-  title={`Nos services — ${settings.name}`}
-  description={settings.description}
+  title="Nos services"
+  description="Clôtures souples et rigides, clôtures alu & palissades, portails & portillons, motorisation et terrassement mini-pelle : les prestations de Pépito Services."
   canonicalPath="/services/"
 >
   <div class="signature-home">
-    <SigHero images={images} />
+    <SigHero
+      images={images}
+      title="Nos services"
+      subtitle={settings.baseline}
+      ctaPrimary={{ label: 'Demander un devis', href: `${base}contact/` }}
+      ctaSecondary={{ label: 'Toutes les réalisations', href: `${base}realisations/` }}
+    />
+
+    <section class="container services-overview">
+      <ul class="services-grid">
+        {SERVICE_CATEGORIES.map((cat) => (
+          <li>
+            <a href={`${base}${cat.slug}/`} class="service-tile">
+              <img class="service-tile__iso" src={cat.image} alt="" aria-hidden="true" loading="lazy" />
+              <span class="service-tile__body">
+                <strong class="service-tile__title">{cat.title}</strong>
+                <span class="service-tile__desc">{cat.desc}</span>
+                <span class="service-tile__more">
+                  En savoir plus <Icon name="move-right" size={14} class="cta-arrow" />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
 
     <section class="container" style="padding-block: 2.5rem 4rem; text-align: center;">
       <a href={`${base}contact/`} class="sig-btn sig-btn--primary"><span>Demander un devis</span><Icon name="move-right" size={16} class="cta-arrow" /></a>
     </section>
   </div>
 </MainLayout>
+
+<style>
+  .services-overview {
+    padding-block: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .services-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .services-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .services-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .service-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4);
+    height: 100%;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md, 8px);
+    background: var(--color-surface);
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .service-tile:hover,
+  .service-tile:focus-visible {
+    border-color: var(--color-primary);
+    transform: translateY(-3px);
+  }
+
+  .service-tile__iso {
+    width: 8rem;
+    height: 8rem;
+    object-fit: contain;
+  }
+
+  .service-tile__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .service-tile__title {
+    font-size: var(--text-lg, 1.15rem);
+  }
+
+  .service-tile__desc {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .service-tile__more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: var(--space-2);
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+</style>
